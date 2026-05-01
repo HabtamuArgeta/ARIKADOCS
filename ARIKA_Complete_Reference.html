@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ARIKA — Complete Module Reference & Implementation Prompts</title>
+<style>
+  :root {
+    --navy:#0F1E3C; --navy2:#172447; --teal:#0ABFA3; --teal2:#08A88E;
+    --blue:#1A56DB; --blue-light:#EBF5FB; --coral:#E8593C;
+    --amber:#F0A500; --amber-light:#FFF8E1;
+    --green:#0B6E4F; --green-light:#E8F5F0;
+    --purple:#6D28D9; --purple-light:#F3EDFF;
+    --gray:#F2F4F5; --gray2:#E5E7EB; --text:#1E293B; --text2:#64748B;
+    --prompt-bg:#0F1E3C; --prompt-text:#E2E8F0; --prompt-accent:#0ABFA3;
+    --radius:12px; --shadow:0 2px 16px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#F8FAFC;color:var(--text);line-height:1.6}
+
+  /* NAV */
+  .sidenav{position:fixed;top:0;left:0;width:260px;height:100vh;background:var(--navy);overflow-y:auto;z-index:200;padding-bottom:40px;transition:transform .25s ease;display:flex;flex-direction:column}
+  .sidenav.collapsed{transform:translateX(-260px)}
+  .sidenav-logo{padding:14px 16px 14px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+  .sidenav-logo-text h1{color:#fff;font-size:17px;font-weight:700}
+  .sidenav-logo-text p{color:rgba(255,255,255,.4);font-size:10px;margin-top:1px}
+  .sidenav-close{background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.7);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+  .sidenav-close:hover{background:rgba(255,255,255,.18);color:#fff}
+  .nav-scroll{flex:1;overflow-y:auto;padding-bottom:20px}
+  .nav-section{font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.12em;text-transform:uppercase;padding:16px 16px 6px}
+  .nav-item{display:block;padding:7px 16px;color:rgba(255,255,255,.6);font-size:12.5px;text-decoration:none;border-left:3px solid transparent;transition:all .15s;cursor:pointer;user-select:none}
+  .nav-item:hover{background:rgba(255,255,255,.06);color:#fff;border-left-color:var(--teal)}
+  .nav-item.active{background:rgba(10,191,163,.12);color:var(--teal);border-left-color:var(--teal)}
+  .nav-badge{float:right;background:rgba(255,255,255,.12);color:rgba(255,255,255,.5);font-size:9px;padding:1px 6px;border-radius:9px}
+
+  /* TOGGLE BUTTON */
+  .nav-toggle{position:fixed;top:14px;z-index:300;background:var(--navy);border:1.5px solid rgba(255,255,255,.2);color:#fff;width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;transition:left .25s ease,background .15s;box-shadow:0 2px 10px rgba(0,0,0,.35);left:224px}
+  .nav-toggle.nav-hidden{left:12px}
+  .nav-toggle:hover{background:var(--teal);border-color:var(--teal)}
+
+  /* MAIN — no overlap */
+  .main{margin-left:260px;min-height:100vh;transition:margin-left .25s ease}
+  .main.full-width{margin-left:0}
+
+  /* HERO */
+  .hero{background:linear-gradient(135deg,var(--navy) 0%,#1A3A6B 60%,#0B4D6E 100%);padding:60px 48px 50px;color:#fff}
+  .hero-badge{display:inline-block;background:rgba(10,191,163,.2);color:var(--teal);font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;border:1px solid rgba(10,191,163,.3);margin-bottom:16px;letter-spacing:.06em}
+  .hero h1{font-size:42px;font-weight:800;line-height:1.15;margin-bottom:12px}
+  .hero h1 span{color:var(--teal)}
+  .hero p{font-size:16px;color:rgba(255,255,255,.7);max-width:600px;margin-bottom:28px}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.8);font-size:12px;padding:5px 12px;border-radius:20px}
+
+  /* HOW TO USE */
+  .how-section{background:#fff;border-bottom:1px solid var(--gray2);padding:32px 48px}
+  .how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+  .how-card{background:var(--blue-light);border:1px solid #C3DAFA;border-radius:var(--radius);padding:16px}
+  .how-num{width:28px;height:28px;background:var(--blue);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-bottom:10px}
+  .how-card h4{font-size:13px;font-weight:600;margin-bottom:6px;color:var(--navy)}
+  .how-card p{font-size:12px;color:var(--text2)}
+
+  /* SECTION HEADERS */
+  .content{padding:0 48px 60px}
+  .module-header{margin-top:48px;margin-bottom:0;border-radius:var(--radius) var(--radius) 0 0;padding:20px 28px;display:flex;align-items:center;gap:16px}
+  .module-num{width:44px;height:44px;background:rgba(255,255,255,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;flex-shrink:0}
+  .module-header h2{font-size:22px;font-weight:700;color:#fff;flex:1}
+  .module-header .mod-tag{background:rgba(255,255,255,.15);color:rgba(255,255,255,.85);font-size:10px;padding:3px 10px;border-radius:12px;font-weight:500}
+  .module-body{background:#fff;border:1px solid var(--gray2);border-top:none;border-radius:0 0 var(--radius) var(--radius);padding:28px;margin-bottom:8px}
+
+  /* INFO PILLS */
+  .info-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  .info-pill{display:flex;align-items:center;gap:6px;background:var(--gray);border-radius:8px;padding:6px 12px;font-size:11.5px}
+  .info-pill strong{color:var(--blue);font-size:11px;font-weight:600;min-width:70px}
+  .info-pill span{color:var(--text2)}
+
+  /* TABS */
+  .tabs{display:flex;gap:0;border-bottom:2px solid var(--gray2);margin-bottom:20px}
+  .tab{padding:8px 18px;font-size:13px;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;margin-bottom:-2px;font-weight:500;transition:all .15s}
+  .tab:hover{color:var(--text)}
+  .tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+  .tab-content{display:none}
+  .tab-content.active{display:block}
+
+  /* DESCRIPTION */
+  .desc-box{background:var(--blue-light);border-left:4px solid var(--blue);border-radius:0 8px 8px 0;padding:14px 18px;margin-bottom:20px;font-size:14px;color:var(--text)}
+
+  /* FEATURE TABLE */
+  .feat-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px}
+  .feat-table th{background:var(--navy);color:#fff;padding:10px 14px;text-align:left;font-weight:600;font-size:12px}
+  .feat-table th:first-child{width:28%;border-radius:6px 0 0 0}
+  .feat-table th:last-child{border-radius:0 6px 0 0}
+  .feat-table td{padding:9px 14px;border-bottom:1px solid var(--gray2);vertical-align:top}
+  .feat-table tr:nth-child(even) td{background:#F8FAFC}
+  .feat-table tr:last-child td{border-bottom:none}
+  .feat-table td:first-child{font-weight:600;color:var(--navy);font-size:12.5px}
+
+  /* INTEGRATION TABLE */
+  .int-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:20px}
+  .int-table th{background:var(--teal);color:#fff;padding:9px 14px;text-align:left;font-weight:600;font-size:12px}
+  .int-table td{padding:8px 14px;border-bottom:1px solid var(--gray2);vertical-align:top}
+  .int-table tr:nth-child(even) td{background:var(--green-light)}
+  .int-table td:first-child{font-weight:600;color:var(--green)}
+
+  /* PROMPT BOX */
+  .prompt-wrap{background:var(--prompt-bg);border-radius:var(--radius);overflow:hidden;margin-bottom:8px}
+  .prompt-header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .prompt-label{color:var(--prompt-accent);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .copy-btn{background:rgba(10,191,163,.15);border:1px solid rgba(10,191,163,.3);color:var(--teal);font-size:11px;padding:5px 14px;border-radius:6px;cursor:pointer;font-weight:600;transition:all .15s}
+  .copy-btn:hover{background:rgba(10,191,163,.25)}
+  .copy-btn.copied{background:rgba(10,191,163,.3);color:#fff}
+  .prompt-code{padding:20px 22px;font-family:'Cascadia Code','Courier New',monospace;font-size:12px;color:var(--prompt-text);white-space:pre-wrap;line-height:1.7;max-height:420px;overflow-y:auto}
+  .prompt-code::-webkit-scrollbar{width:6px}
+  .prompt-code::-webkit-scrollbar-track{background:rgba(255,255,255,.05)}
+  .prompt-code::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+
+  /* CROSS MODULE TABLE */
+  .cross-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .cross-table th{background:var(--navy2);color:#fff;padding:10px 14px;text-align:left;font-weight:600;font-size:12px}
+  .cross-table td{padding:9px 14px;border-bottom:1px solid var(--gray2)}
+  .cross-table tr:nth-child(even) td{background:#F8FAFC}
+  .cross-table td:first-child{color:var(--blue);font-weight:500}
+  .cross-table td:last-child{color:var(--teal);font-weight:500;font-size:11.5px}
+
+  /* OVERVIEW CARDS */
+  .overview-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:28px 48px}
+  .ov-card{background:#fff;border:1px solid var(--gray2);border-radius:var(--radius);padding:16px;border-top:3px solid var(--blue)}
+  .ov-num{font-size:11px;font-weight:700;color:var(--blue);margin-bottom:6px;letter-spacing:.05em}
+  .ov-name{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px}
+  .ov-desc{font-size:11.5px;color:var(--text2);line-height:1.5}
+
+  /* UTILITY */
+  .section-title{font-size:20px;font-weight:700;color:var(--navy);margin-bottom:8px}
+  .section-sub{font-size:13px;color:var(--text2);margin-bottom:20px}
+  h3.sub{font-size:15px;font-weight:700;color:var(--navy);margin:20px 0 10px}
+  .tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;margin-left:6px}
+  .tag-erpnext{background:#EBF5FB;color:var(--blue)}
+  .tag-chat{background:#FFF3E0;color:#E65100}
+  .tag-rocket{background:#FCE4EC;color:#C62828}
+  .tag-hr{background:#E8F5E9;color:#2E7D32}
+  ul.feat-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px}
+  ul.feat-list li{font-size:12.5px;padding:5px 10px;background:var(--gray);border-radius:6px;display:flex;align-items:center;gap:6px}
+  ul.feat-list li::before{content:"✓";color:var(--teal);font-weight:700;flex-shrink:0}
+  .divider{border:none;border-top:1px solid var(--gray2);margin:28px 0}
+  .note-box{background:var(--amber-light);border-left:4px solid var(--amber);border-radius:0 8px 8px 0;padding:12px 16px;font-size:13px;margin-bottom:16px}
+  .note-box strong{color:#B45309}
+  @media print{.sidenav{display:none}.main{margin-left:0}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR NAV -->
+<button class="nav-toggle" id="navToggle" onclick="toggleNav()" title="Toggle sidebar">☰</button>
+<nav class="sidenav" id="sidenav">
+  <div class="sidenav-logo">
+    <div class="sidenav-logo-text"><h1>⬡ ARIKA</h1><p>Module Reference v1.0</p></div>
+    <button class="sidenav-close" onclick="toggleNav()" title="Collapse sidebar">✕</button>
+  </div>
+  <div class="nav-scroll">
+  <div class="nav-section">Overview</div>
+  <a class="nav-item active" onclick="scrollToSection('overview')" >All Modules Overview</a>
+  <a class="nav-item" onclick="scrollToSection('howto')" >How To Use</a>
+  <div class="nav-section">ARIKA Modules</div>
+  <a class="nav-item" onclick="scrollToSection('m01')" >01 · Accounting & Finance</a>
+  <a class="nav-item" onclick="scrollToSection('m02')" >02 · Sales & Selling</a>
+  <a class="nav-item" onclick="scrollToSection('m03')" >03 · Purchase & Procurement</a>
+  <a class="nav-item" onclick="scrollToSection('m04')" >04 · Inventory & Stock</a>
+  <a class="nav-item" onclick="scrollToSection('m05')" >05 · HR & Payroll <span class="nav-badge">Full</span></a>
+  <a class="nav-item" onclick="scrollToSection('m06')" >06 · CRM & Pipeline</a>
+  <a class="nav-item" onclick="scrollToSection('m07')" >07 · Projects & Tasks</a>
+  <a class="nav-item" onclick="scrollToSection('m08')" >08 · Manufacturing</a>
+  <a class="nav-item" onclick="scrollToSection('m09')" >09 · Assets Management</a>
+  <a class="nav-item" onclick="scrollToSection('m10')" >10 · Support & Helpdesk</a>
+  <a class="nav-item" onclick="scrollToSection('m11')" >11 · Website & E-Commerce</a>
+  <a class="nav-item" onclick="scrollToSection('m12')" >12 · Quality Management</a>
+  <div class="nav-section">Chat Systems</div>
+  <a class="nav-item" onclick="scrollToSection('chatwoot')" >Chatwoot Integration <span class="nav-badge">Full</span></a>
+  <a class="nav-item" onclick="scrollToSection('rocketchat')" >Rocket.Chat Integration <span class="nav-badge">Full</span></a>
+  <div class="nav-section">Architecture</div>
+  <a class="nav-item" onclick="scrollToSection('cross')" >Cross-Module Map</a>
+  <a class="nav-item" onclick="scrollToSection('master')" >Master Setup Prompt</a>
+  </div><!-- end nav-scroll -->
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main" id="mainContent">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">COMPLETE SYSTEM REFERENCE</div>
+  <h1>ARIKA<br/>Implementation Guide</h1>
+  <p>All 12 ERPNext modules + Chatwoot + Rocket.Chat — complete feature descriptions and ready-to-use Claude Code prompts for Flutter & FastAPI.</p>
+  <div class="hero-chips">
+    <span class="chip">Flutter Frontend</span>
+    <span class="chip">FastAPI Middleware</span>
+    <span class="chip">ERPNext Backend</span>
+    <span class="chip">Chatwoot Customer Chat</span>
+    <span class="chip">Rocket.Chat Team Chat</span>
+    <span class="chip">Telebirr Payments</span>
+    <span class="chip">Ethiopian Market Ready</span>
+    <span class="chip">100% Free & Self-Hosted</span>
+  </div>
+</div>
+
+<!-- HOW TO USE -->
+<div class="how-section" id="howto">
+  <div class="section-title">How To Use This Document</div>
+  <div class="section-sub">Three simple steps to build your complete ERP system with Claude Code in VS Code</div>
+  <div class="how-grid">
+    <div class="how-card">
+      <div class="how-num">1</div>
+      <h4>Run the Master Setup Prompt First</h4>
+      <p>Scroll to the bottom and copy the Master Setup Prompt. Paste it into Claude Code in VS Code. This creates the entire project skeleton — all folders, config files, base clients for ERPNext, Chatwoot, and Rocket.Chat.</p>
+    </div>
+    <div class="how-card">
+      <div class="how-num">2</div>
+      <h4>Implement Modules One by One</h4>
+      <p>Copy each module's Implementation Prompt and paste into Claude Code. Build in order 01→12 since later modules depend on earlier ones. Replace {ERPNEXT_URL}, {API_KEY}, {CHATWOOT_URL}, {ROCKETCHAT_URL} with your real server values.</p>
+    </div>
+    <div class="how-card">
+      <div class="how-num">3</div>
+      <h4>Modules Auto-Connect to Each Other</h4>
+      <p>Every prompt includes cross-module integration code. When you confirm a Sales Order, it automatically triggers Inventory and Accounting. When a Chatwoot chat is escalated, it creates a Support ticket. Everything is wired together.</p>
+    </div>
+  </div>
+</div>
+
+<!-- OVERVIEW CARDS -->
+<div id="overview">
+  <div style="padding:28px 48px 8px"><div class="section-title">All 14 System Components</div><div class="section-sub">12 ERPNext modules + Chatwoot customer chat + Rocket.Chat team chat</div></div>
+  <div class="overview-grid">
+    <div class="ov-card" style="border-top-color:#1A56DB"><div class="ov-num">MODULE 01</div><div class="ov-name">Accounting & Finance</div><div class="ov-desc">General ledger, invoicing, payments, bank reconciliation, tax, budgets, financial statements</div></div>
+    <div class="ov-card" style="border-top-color:#0B6E4F"><div class="ov-num">MODULE 02</div><div class="ov-name">Sales & Selling</div><div class="ov-desc">Quotations, sales orders, delivery notes, invoicing, customer management, POS, analytics</div></div>
+    <div class="ov-card" style="border-top-color:#7B2D8B"><div class="ov-num">MODULE 03</div><div class="ov-name">Purchase & Procurement</div><div class="ov-desc">Supplier management, purchase orders, 3-way match, GRN, spend analysis, auto-reorder</div></div>
+    <div class="ov-card" style="border-top-color:#B45309"><div class="ov-num">MODULE 04</div><div class="ov-name">Inventory & Stock</div><div class="ov-desc">Multi-warehouse stock, batch/serial tracking, valuation, reorder alerts, stock transfers</div></div>
+    <div class="ov-card" style="border-top-color:#0F766E"><div class="ov-num">MODULE 05</div><div class="ov-name">HR & Payroll</div><div class="ov-desc">Employees, recruitment, attendance, leave, payroll, Ethiopian tax/pension, appraisals, loans</div></div>
+    <div class="ov-card" style="border-top-color:#B91C1C"><div class="ov-num">MODULE 06</div><div class="ov-name">CRM & Pipeline</div><div class="ov-desc">Lead management, opportunity Kanban, activity tracking, campaign management, forecasting</div></div>
+    <div class="ov-card" style="border-top-color:#4338CA"><div class="ov-num">MODULE 07</div><div class="ov-name">Projects & Tasks</div><div class="ov-desc">Project tracking, task Kanban, timesheets, Gantt, resource allocation, project invoicing</div></div>
+    <div class="ov-card" style="border-top-color:#92400E"><div class="ov-num">MODULE 08</div><div class="ov-name">Manufacturing</div><div class="ov-desc">Bill of materials, work orders, job cards, capacity planning, production analytics</div></div>
+    <div class="ov-card" style="border-top-color:#065F46"><div class="ov-num">MODULE 09</div><div class="ov-name">Assets Management</div><div class="ov-desc">Asset register, depreciation, assignment to employees, maintenance scheduling, disposal</div></div>
+    <div class="ov-card" style="border-top-color:#1D4ED8"><div class="ov-num">MODULE 10</div><div class="ov-name">Support & Helpdesk</div><div class="ov-desc">Ticket management, SLA enforcement, warranty claims, maintenance, Chatwoot webhook</div></div>
+    <div class="ov-card" style="border-top-color:#6D28D9"><div class="ov-num">MODULE 11</div><div class="ov-name">Website & E-Commerce</div><div class="ov-desc">Online store, product catalog, shopping cart, Telebirr checkout, customer portal</div></div>
+    <div class="ov-card" style="border-top-color:#047857"><div class="ov-num">MODULE 12</div><div class="ov-name">Quality Management</div><div class="ov-desc">Inspection checklists, non-conformance reports, corrective actions, supplier quality</div></div>
+    <div class="ov-card" style="border-top-color:#E65100"><div class="ov-num">CHAT SYSTEM 01</div><div class="ov-name">Chatwoot</div><div class="ov-desc">Customer-facing live chat, omnichannel inbox, agent assignment, conversation history, reports</div></div>
+    <div class="ov-card" style="border-top-color:#C62828"><div class="ov-num">CHAT SYSTEM 02</div><div class="ov-name">Rocket.Chat</div><div class="ov-desc">Internal team messaging, channels, DMs, voice/video calls, Jitsi meetings, file sharing</div></div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- MODULE 01: ACCOUNTING -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div id="m01">
+  <div class="module-header" style="background:linear-gradient(135deg,#1A56DB,#1E3A8A)">
+    <div class="module-num">01</div>
+    <h2>Accounting & Finance</h2>
+    <span class="mod-tag">ERPNext Module</span>
+  </div>
+  <div class="module-body">
+    <div class="desc-box">The financial backbone of your entire ERP. Every transaction in every other module — sales, purchases, payroll, inventory — automatically creates accounting entries here. Real-time visibility into your company's financial health with professional-grade reporting including full Ethiopian VAT and income tax support.</div>
+    <div class="info-row">
+      <div class="info-pill"><strong>DocTypes</strong><span>Journal Entry, Payment Entry, Sales Invoice, Purchase Invoice, Chart of Accounts, Cost Center, Budget</span></div>
+      <div class="info-pill"><strong>API Base</strong><span>/api/resource/Journal Entry · /api/resource/Payment Entry · /api/resource/Sales Invoice</span></div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(this,'m01-features')">Features</div>
+      <div class="tab" onclick="switchTab(this,'m01-integrations')">Module Integrations</div>
+      <div class="tab" onclick="switchTab(this,'m01-prompt')">Implementation Prompt</div>
+    </div>
+    <div id="m01-features" class="tab-content active">
+      <table class="feat-table"><thead><tr><th>Feature</th><th>What You Can Do</th></tr></thead><tbody>
+        <tr><td>Chart of Accounts</td><td>Hierarchical account structure customized for Ethiopian business and VAT compliance. Assets, Liabilities, Income, Expense trees with sub-accounts per department.</td></tr>
+        <tr><td>General Ledger</td><td>Complete record of every financial transaction with drill-down to source document. Filter by account, date, cost center.</td></tr>
+        <tr><td>Accounts Receivable</td><td>Track all customer invoices, due dates, payment history, and outstanding balances in real time.</td></tr>
+        <tr><td>Accounts Payable</td><td>Manage all supplier invoices, due dates, aging, and payment scheduling with bank remittance file.</td></tr>
+        <tr><td>Bank Reconciliation</td><td>Match bank statement entries with system records automatically. Flag unmatched entries.</td></tr>
+        <tr><td>Multi-Currency</td><td>Handle transactions in ETB, USD, EUR with live exchange rates and revaluation journal entries.</td></tr>
+        <tr><td>Budget Management</td><td>Set annual budgets per department or cost center. Real-time alerts when spending approaches or exceeds budget.</td></tr>
+        <tr><td>Ethiopian Tax (VAT 15%)</td><td>Configure Ethiopian VAT, withholding tax, and income tax slabs. Generate tax reports for ERCA compliance.</td></tr>
+        <tr><td>Financial Statements</td><td>Profit & Loss, Balance Sheet, Cash Flow Statement — generated in one click for any date range.</td></tr>
+        <tr><td>Cost Centers</td><td>Track income and expenses per department, project, or branch separately for profitability analysis.</td></tr>
+        <tr><td>Telebirr Integration</td><td>Receive Telebirr payment webhooks and auto-post payment entries against open invoices.</td></tr>
+        <tr><td>Audit Trail</td><td>Every change logged with user name, timestamp, and before/after field values — full compliance trail.</td></tr>
+      </tbody></table>
+    </div>
+    <div id="m01-integrations" class="tab-content">
+      <table class="int-table"><thead><tr><th>Connects To</th><th>What Data Flows</th><th>Result</th></tr></thead><tbody>
+        <tr><td>Sales Module</td><td>Sales Invoices auto-post to Receivables and Revenue accounts</td><td>Zero manual accounting entry needed</td></tr>
+        <tr><td>Purchase Module</td><td>Purchase Invoices auto-post to Payables and Expense accounts</td><td>Accurate cost tracking always</td></tr>
+        <tr><td>HR & Payroll</td><td>Salary submission auto-posts payroll expense and liability journal entries</td><td>Payroll accounting fully automated</td></tr>
+        <tr><td>Inventory</td><td>Every stock movement posts to Inventory Asset accounts with correct valuation</td><td>Real-time inventory valuation</td></tr>
+        <tr><td>Projects</td><td>Project costs and revenues tracked per cost center linked to project</td><td>Per-project P&L reports</td></tr>
+        <tr><td>Assets</td><td>Monthly depreciation entries auto-posted to expense accounts</td><td>Accurate depreciation accounting</td></tr>
+        <tr><td>Telebirr</td><td>Payment webhook triggers Payment Entry against open Sales Invoice</td><td>Auto-reconciled payments</td></tr>
+      </tbody></table>
+    </div>
+    <div id="m01-prompt" class="tab-content">
+      <div class="prompt-wrap">
+        <div class="prompt-header"><span class="prompt-label">📋 Implementation Prompt — Copy & Paste into Claude Code (VS Code)</span><button class="copy-btn" onclick="copyPrompt(this,'prompt-m01')">Copy</button></div>
+        <div class="prompt-code" id="prompt-m01">You are building Module 01: Accounting & Finance for my ERPNext Flutter app.
+
+CONTEXT:
+- ERPNext base URL: {ERPNEXT_URL}
+- ERPNext API key: {API_KEY}, API secret: {API_SECRET}
+- FastAPI backend already has JWT auth middleware in /fastapi_backend/auth.py
+- Flutter project is at /flutter_app/lib/
+- Ethiopian currency: ETB (Birr). VAT rate: 15%. Pension: employee 7%, employer 11%.
+
+TASK — Build the following in order:
+
+1. FASTAPI ROUTES — create /fastapi_backend/routers/accounting.py with:
+   GET  /accounting/dashboard         → P&L summary, cash balance, receivables, payables KPIs
+   GET  /accounting/ledger            → General ledger with date/account/cost-center filters
+   GET  /accounting/invoices/sales    → Sales invoices list with status filter (paid/unpaid/overdue)
+   POST /accounting/invoices/sales    → Create new sales invoice
+   GET  /accounting/invoices/purchase → Purchase invoices list
+   POST /accounting/invoices/purchase → Create purchase invoice
+   GET  /accounting/payments          → Payment entries list
+   POST /accounting/payments          → Record payment (also called by Telebirr webhook)
+   POST /accounting/payments/telebirr/callback → Receive Telebirr payment notification, decrypt, post entry
+   GET  /accounting/reports/pl        → Profit & Loss statement for date range
+   GET  /accounting/reports/balance   → Balance sheet as of date
+   GET  /accounting/reports/cashflow  → Cash flow statement
+   GET  /accounting/budget            → Budget vs actual per cost center with % used
+   POST /accounting/journal           → Create manual journal entry
+   All routes call ERPNext REST API at /api/resource/ and /api/method/frappe.*
+   Use httpx async client with ERPNext API key auth. Full Pydantic models. Try/except on all calls.
+
+2. PYDANTIC MODELS — /fastapi_backend/models/accounting.py
+   SalesInvoice, PurchaseInvoice, PaymentEntry, JournalEntry, FinancialStatement, DashboardKPI
+
+3. FLUTTER SCREENS — /flutter_app/lib/screens/accounting/:
+   accounting_dashboard.dart → 4 KPI cards (revenue, expenses, profit, cash), mini charts, recent transactions
+   invoices_screen.dart      → Tabbed Sales/Purchase invoices with status color chips (paid=green, overdue=red)
+   invoice_detail.dart       → Full invoice view, line items, tax breakdown, Pay Now (Telebirr) button
+   create_invoice.dart       → Form: customer picker, add items, auto-calculate subtotal/VAT/total
+   ledger_screen.dart        → Paginated general ledger with date filter and account selector
+   reports_screen.dart       → Three tabs: P&L, Balance Sheet, Cash Flow — use fl_chart for charts
+   budget_screen.dart        → Horizontal bar charts: budget vs actual per department, % used color coded
+
+4. FLUTTER SERVICE — /flutter_app/lib/services/accounting_service.dart
+   Dio HTTP client. JWT token from shared AuthService. Typed methods for every endpoint.
+
+5. CROSS-MODULE INTEGRATION — ensure:
+   When Sales Order confirmed (sales module) → call POST /accounting/invoices/sales
+   When Payroll Entry submitted (hr module) → call POST /accounting/journal with salary entries
+   When stock received (inventory module) → call POST /accounting/journal with inventory asset entry
+   When asset depreciation runs (assets module) → call POST /accounting/journal
+
+Use Material 3 design. Riverpod for state management. fl_chart for all charts.
+Ethiopian Birr (ETB) formatting on all currency values. Support 15% VAT auto-calculation.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- MODULE 02: SALES -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div id="m02">
+  <div class="module-header" style="background:linear-gradient(135deg,#0B6E4F,#065F46)">
+    <div class="module-num">02</div><h2>Sales & Selling</h2><span class="mod-tag">ERPNext Module</span>
+  </div>
+  <div class="module-body">
+    <div class="desc-box">Manages the complete sales cycle from customer quotation to delivery and payment. Every step is tracked and linked — quotation → order → delivery → invoice → payment — so nothing falls through the cracks. Feeds revenue to Accounting and reduces stock in Inventory automatically.</div>
+    <div class="info-row">
+      <div class="info-pill"><strong>DocTypes</strong><span>Customer, Quotation, Sales Order, Sales Invoice, Delivery Note, Payment Entry</span></div>
+      <div class="info-pill"><strong>API Base</strong><span>/api/resource/Customer · /api/resource/Quotation · /api/resource/Sales Order</span></div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(this,'m02-features')">Features</div>
+      <div class="tab" onclick="switchTab(this,'m02-integrations')">Module Integrations</div>
+      <div class="tab" onclick="switchTab(this,'m02-prompt')">Implementation Prompt</div>
+    </div>
+    <div id="m02-features" class="tab-content active">
+      <table class="feat-table"><thead><tr><th>Feature</th><th>What You Can Do</th></tr></thead><tbody>
+        <tr><td>Customer Master</td><td>Full customer profiles: contacts, addresses, credit limits, payment terms, price list, tax category.</td></tr>
+        <tr><td>Price Lists</td><td>Multiple price lists per customer group, territory, or currency. Promotional pricing rules with validity dates.</td></tr>
+        <tr><td>Quotation</td><td>Professional quotes with validity, tax auto-calculation, discount, terms. Email directly from system.</td></tr>
+        <tr><td>Sales Order</td><td>Confirm orders, check stock availability instantly, set delivery schedule, advance payment tracking.</td></tr>
+        <tr><td>Delivery Note</td><td>Record physical delivery, partial delivery support, return handling with credit note generation.</td></tr>
+        <tr><td>Sales Invoice</td><td>Auto-generated from Sales Order with full VAT calculation. Linked to Telebirr for online payment.</td></tr>
+        <tr><td>Returns & Credit Notes</td><td>Handle product returns, generate credit notes, adjust customer balance automatically.</td></tr>
+        <tr><td>Sales Analytics</td><td>Revenue by customer, product, salesperson, territory with drill-down charts and comparison.</td></tr>
+        <tr><td>Commission Tracking</td><td>Calculate salesperson commissions automatically from closed orders. Feed into HR payroll as incentive.</td></tr>
+        <tr><td>Promotional Schemes</td><td>Configure discounts, free items, bundle pricing. Apply automatically based on rules.</td></tr>
+        <tr><td>Point of Sale</td><td>Retail POS with barcode scanning, cash/Telebirr payment, receipt printing, shift management.</td></tr>
+        <tr><td>Customer Portal</td><td>Customers view their orders, invoices, delivery status, and payment history online.</td></tr>
+      </tbody></table>
+    </div>
+    <div id="m02-integrations" class="tab-content">
+      <table class="int-table"><thead><tr><th>Connects To</th><th>What Data Flows</th><th>Result</th></tr></thead><tbody>
+        <tr><td>Accounting</td><td>Sales Invoice auto-posts revenue and receivable entries</td><td>Books updated instantly without manual entry</td></tr>
+        <tr><td>Inventory</td><td>Delivery Note auto-reduces stock in correct warehouse</td><td>Stock always 100% accurate</td></tr>
+        <tr><td>CRM</td><td>Won CRM opportunity converts directly to Quotation then Sales Order</td><td>Full sales funnel tracked end-to-end</td></tr>
+        <tr><td>Projects</td><td>Service Sales Orders auto-create a Project for service delivery tracking</td><td>Service delivery never missed</td></tr>
+        <tr><td>HR</td><td>Salesperson commissions from closed Sales Orders sent to HR payroll as Additional Salary</td><td>Auto commission in monthly payslip</td></tr>
+      </tbody></table>
+    </div>
+    <div id="m02-prompt" class="tab-content">
+      <div class="prompt-wrap">
+        <div class="prompt-header"><span class="prompt-label">📋 Implementation Prompt</span><button class="copy-btn" onclick="copyPrompt(this,'prompt-m02')">Copy</button></div>
+        <div class="prompt-code" id="prompt-m02">You are building Module 02: Sales & Selling for my ERPNext Flutter app.
+
+CONTEXT:
+- ERPNext base URL: {ERPNEXT_URL}
+- Module 01 (accounting router) already exists at /fastapi_backend/routers/accounting.py
+- Flutter accounting screens already exist at /flutter_app/lib/screens/accounting/
+
+TASK:
+
+1. FASTAPI ROUTES — /fastapi_backend/routers/sales.py:
+   GET/POST /sales/customers           → List customers (search, filter) and create new customer
+   GET      /sales/customers/{id}      → Customer detail: profile, order history, outstanding balance
+   GET/POST /sales/quotations          → Quotations list (all statuses) and create new quotation
+   PUT      /sales/quotations/{id}     → Update quotation, change status, send to customer
+   POST     /sales/quotations/{id}/order → Convert accepted quotation to Sales Order
+   GET/POST /sales/orders              → Sales orders list with status filter and create
+   POST     /sales/orders/{id}/confirm → Confirm order: check stock (→ inventory module), create invoice (→ accounting module)
+   GET/POST /sales/delivery-notes      → Delivery notes: create triggers stock deduction in inventory module
+   GET      /sales/analytics           → Revenue by customer, product, salesperson, period with chart data
+   GET      /sales/dashboard           → Today sales, pending orders, top 5 customers, monthly revenue chart
+
+2. PYDANTIC MODELS — /fastapi_backend/models/sales.py
+
+3. FLUTTER SCREENS — /flutter_app/lib/screens/sales/:
+   sales_dashboard.dart    → KPI row, revenue trend chart (fl_chart), top customers list, pending orders
+   customers_screen.dart   → Searchable customer list with outstanding balance chips
+   customer_detail.dart    → Profile card, order history timeline, outstanding invoices, Rocket.Chat button
+   quotations_screen.dart  → Pipeline view: Draft / Sent / Accepted / Expired status columns
+   create_quotation.dart   → Multi-item form, customer picker, discount field, VAT auto-calc, total summary
+   orders_screen.dart      → Orders with color status (confirmed=blue, delivered=green, cancelled=red)
+   order_detail.dart       → Order lines, delivery status tracker, invoice link, Telebirr pay button
+   analytics_screen.dart   → Date-range revenue chart, pie by customer, bar by product
+
+4. INTEGRATION CODE:
+   Sales Order confirm → POST /accounting/invoices/sales (create invoice)
+   Delivery Note submit → POST /inventory/stock-entry (deduct from warehouse)
+   Invoice payment via Telebirr → POST /accounting/payments/telebirr/callback
+   Salesperson commission → POST /hr/additional-salary when order is closed
+   Service item ordered → POST /projects/ to auto-create project
+
+Use Material 3. Riverpod. ETB currency formatting. Searchable dropdowns for item/customer.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- MODULE 05: HR & PAYROLL (FULL DETAIL) -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div id="m05">
+  <div class="module-header" style="background:linear-gradient(135deg,#0F766E,#065F46)">
+    <div class="module-num">05</div><h2>HR & Payroll</h2><span class="mod-tag">ERPNext Module — Full Detail</span>
+  </div>
+  <div class="module-body">
+    <div class="desc-box">Complete human resource management from hiring to retirement. Covers all employee records, attendance tracking, leave management, payroll processing with Ethiopian income tax and pension, loan management, expense claims, and performance appraisals. Payroll entries automatically post to Accounting — no double entry needed.</div>
+    <div class="info-row">
+      <div class="info-pill"><strong>DocTypes</strong><span>Employee, Salary Structure, Payroll Entry, Salary Slip, Leave Application, Attendance, Appraisal, Loan</span></div>
+      <div class="info-pill"><strong>API Base</strong><span>/api/resource/Employee · /api/resource/Payroll Entry · /api/resource/Salary Slip · /api/resource/Attendance</span></div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(this,'m05-features')">All Features</div>
+      <div class="tab" onclick="switchTab(this,'m05-payroll')">Payroll Deep Dive</div>
+      <div class="tab" onclick="switchTab(this,'m05-integrations')">Module Integrations</div>
+      <div class="tab" onclick="switchTab(this,'m05-prompt')">Implementation Prompt</div>
+    </div>
+    <div id="m05-features" class="tab-content active">
+      <h3 class="sub">1. Employee Management</h3>
+      <table class="feat-table"><thead><tr><th>Sub-Feature</th><th>What You Can Do</th></tr></thead><tbody>
+        <tr><td>Employee Master</td><td>Complete records: personal info, photo, DOB, blood group, emergency contact, department, designation, branch, employment type, joining date, salary currency, bank account, grade.</td></tr>
+        <tr><td>Org Chart</td><td>Visual hierarchy chart auto-built from "Reports To" field. Drag-and-drop to reorganize.</td></tr>
+        <tr><td>Documents</td><td>Upload contracts, ID copies, certificates, education certificates directly to employee record.</td></tr>
+        <tr><td>Employment History</td><td>Full record of promotions, transfers, increments, and designation changes with effective dates.</td></tr>
+        <tr><td>Skills & Certifications</td><td>Track employee skills, certifications, and training completed for talent management.</td></tr>
+      </tbody></table>
+      <h3 class="sub">2. Recruitment</h3>
+      <table class="feat-table"><thead><tr><th>Sub-Feature</th><th>What You Can Do</th></tr></thead><tbody>
+        <tr><td>Staffing Plan</td><td>Plan headcount per department with budget per position per year.</td></tr>
+        <tr><td>Job Opening</td><td>Create vacancies linked to department and designation. Publish on company website automatically.</td></tr>
+        <tr><td>Job Applicant</td><td>Track every applicant: resume, status (Applied/Screening/Interview/Offer/Rejected), source channel.</td></tr>
+        <tr><td>Interview</td><td>Schedule interviews, assign panel interviewers, record individual scores and feedback per criteria.</td></tr>
+        <tr><td>Job Offer</td><td>Generate offer letter with salary details, joining date. One click to convert to Employee record.</td></tr>
+        <tr><td>Appointment Letter</td><td>Formal appointment document auto-generated from offer acceptance.</td></tr>
+      </tbody></table>
+      <h3 class="sub">3. Leave Management</h3>
+      <table class="feat-table"><thead><tr><th>Sub-Feature</th><th>What You Can Do</th></tr></thead><tbody>
+        <tr><td>Leave Types</td><td>Annual Leave, Sick Leave, Maternity Leave, Emergency Leave, Unpaid Leave, Compensatory Leave — each with rules, carry-forward settings, encashment flag.</td></tr>
+        <tr><td>Leave Policy</td><td>Assign leave entitlements per employee grade (Managers=20 days, Staff=14 days, etc.).</td></tr>
+        <tr><td>Holiday List</td><td>Set Ethiopian public holidays and religious holidays per branch or location.</td></tr>
+        <tr><td>Leave Application</td><td>Employee submits leave request, manager approves or rejects with reason. Notification sent automatically.</td></tr>
+        <tr><td>Leave Encashment</td><td>Pay out unused leave days. Amount auto-calculated from salary and posted to payroll.</td></tr>
+        <tr><td>Leave Calendar</td><td>Visual team calendar showing who is on leave on which day for planning.</td></tr>
+        <tr><td>Leave Without Pay</td><td>Automatically deducted from monthly salary when unpaid leave is taken.</td></tr>
+      </tbody></table>
+      <h3 class="sub">4. Attendance Management</h3>
+      <table class="feat-table"><thead><tr><th>Sub-Feature</th><th>What You Can Do</th></tr></thead><tbody>
+        <tr><td>Manual Entry</td><td>HR manually marks Present/Absent/Half Day for each employee per day.</td></tr>
+        <tr><td>Bulk Tool</td><td>Mark attendance for entire department at once on a single screen.</td></tr>
+        <tr><td>Biometric Integration</td><td>Connect fingerprint or face recognition devices — check-in/out logs imported automatically.</td></tr>
+        <tr><td>Mobile GPS Check-In</td><td>Employees check in from Flutter app with GPS location captured and verified.</td></tr>
+        <tr><td>Shift Management</td><td>Define Morning/Evening/Night shifts with timing rules. Assign employees to shifts.</td></tr>
+        <tr><td>Auto Attendance</td><td>System auto-calculates attendance status from check-in/check-out logs using shift timing rules.</td></tr>
+        <tr><td>Late Entry / Early Exit</td><td>Automatically flagged in attendance record and included in monthly reports.</td></tr>
+        <tr><td>Overtime Tracking</td><td>Extra hours tracked and configurable to link to overtime salary component.</td></tr>
+      </tbody></table>
+      <h3 class="sub">5. Expense Claims & Travel</h3>
+      <table class="feat-table"><thead><tr><th>Sub-Feature</th><th>What You Can Do</th></tr></thead><tbody>
+        <tr><td>Expense Claim</td><td>Employee submits expense with amount, type, receipt photo, description. Multi-level approval workflow.</td></tr>
+        <tr><td>Expense Types</td><td>Travel, Accommodation, Communication, Entertainment, Fuel, Meals — each with limits if needed.</td></tr>
+        <tr><td>Travel Request</td><td>Formal travel approval before trip. Links to expense claim after return.</td></tr>
+        <tr><td>Reimbursement</td><td>Approved claim paid through payroll or direct bank payment. Auto-posts to accounting.</td></tr>
+      </tbody></table>
+      <h3 class="sub">6. Performance & Training</h3>
+      <table class="feat-table"><thead><tr><th>Sub-Feature</th><th>What You Can Do</th></tr></thead><tbody>
+        <tr><td>Appraisal Template</td><td>Define KPIs and rating scale (1–5) per designation or department.</td></tr>
+        <tr><td>Appraisal</td><td>Conduct review cycle, score per KPI, auto-calculate overall rating. Link to salary increment.</td></tr>
+        <tr><td>Training Program</td><td>Define training courses with duration, objectives, trainer, and materials.</td></tr>
+        <tr><td>Training Event</td><td>Schedule training sessions, send invitations, track employee attendance and scores.</td></tr>
+        <tr><td>Employee Self-Service</td><td>Employees view payslips, apply leave, submit expenses, check attendance — all in Flutter app.</td></tr>
+      </tbody></table>
+    </div>
+    <div id="m05-payroll" class="tab-content">
+      <div class="note-box"><strong>Ethiopian Payroll Note:</strong> Income tax is progressive (10%→15%→20%→25%→30%→35%). Pension is employee 7% + employer 11% of basic salary. Both must be calculated and deducted automatically in every salary slip.</div>
+      <h3 class="sub">Salary Structure Components</h3>
+      <table class="feat-table"><thead><tr><th>Earnings Components</th><th>Deduction Components</th></tr></thead><tbody>
+        <tr><td>Basic Salary (configured per employee)</td><td>Ethiopian Income Tax (progressive brackets)</td></tr>
+        <tr><td>House Rent Allowance (% of basic)</td><td>Employee Pension Contribution (7% of basic)</td></tr>
+        <tr><td>Transport Allowance (fixed or % of basic)</td><td>Health Insurance Premium (if applicable)</td></tr>
+        <tr><td>Performance Bonus (from appraisal)</td><td>Loan Repayment EMI (auto from loan schedule)</td></tr>
+        <tr><td>Overtime Pay (hours × rate)</td><td>Leave Without Pay Deduction (absent days × daily rate)</td></tr>
+        <tr><td>Incentive / Commission (from sales module)</td><td>Advance Salary Recovery</td></tr>
+        <tr><td>Meal Allowance</td><td>Union Fee (if applicable)</td></tr>
+      </tbody></table>
+      <h3 class="sub">Payroll Processing Workflow</h3>
+      <ul class="feat-list">
+        <li>Define payroll period (monthly for Ethiopia)</li>
+        <li>Finalize attendance and leave for month</li>
+        <li>Create Payroll Entry: select department or all</li>
+        <li>System auto-generates Salary Slips for every employee</li>
+        <li>Review slips — check LWP deductions, tax, pension</li>
+        <li>Submit Payroll Entry</li>
+        <li>Journal Entry auto-posted to Accounting</li>
+        <li>Bank remittance file generated</li>
+        <li>Payslips emailed to employees automatically</li>
+        <li>YTD tax report generated for ERCA compliance</li>
+      </ul>
+      <h3 class="sub">Ethiopian Income Tax Brackets (2024)</h3>
+      <table class="feat-table"><thead><tr><th>Monthly Taxable Income (ETB)</th><th>Tax Rate</th><th>Notes</th></tr></thead><tbody>
+        <tr><td>0 – 600</td><td>0% (Exempt)</td><td>No tax on first 600 ETB</td></tr>
+        <tr><td>601 – 1,650</td><td>10%</td><td>On amount above 600</td></tr>
+        <tr><td>1,651 – 3,200</td><td>15%</td><td>On amount above 1,650</td></tr>
+        <tr><td>3,201 – 5,250</td><td>20%</td><td>On amount above 3,200</td></tr>
+        <tr><td>5,251 – 7,800</td><td>25%</td><td>On amount above 5,250</td></tr>
+        <tr><td>7,801 – 10,900</td><td>30%</td><td>On amount above 7,800</td></tr>
+        <tr><td>Above 10,900</td><td>35%</td><td>On amount above 10,900</td></tr>
+      </tbody></table>
+    </div>
+    <div id="m05-integrations" class="tab-content">
+      <table class="int-table"><thead><tr><th>Connects To</th><th>What Data Flows</th><th>Result</th></tr></thead><tbody>
+        <tr><td>Accounting</td><td>Payroll Entry submission auto-posts salary expense and payable journal entries including tax and pension liabilities</td><td>Payroll accounting fully automated</td></tr>
+        <tr><td>Projects</td><td>Employee timesheets link to project cost centers for billing calculation</td><td>Accurate per-project cost tracking</td></tr>
+        <tr><td>Assets</td><td>Company assets (laptop, vehicle, phone) assigned to employees and tracked in their records</td><td>Asset accountability per employee</td></tr>
+        <tr><td>Sales</td><td>Salesperson commissions from closed Sales Orders fed into payroll as Additional Salary</td><td>Commission automatically in monthly payslip</td></tr>
+        <tr><td>Support</td><td>HR tracks employee workload from support ticket assignments</td><td>Resource planning accuracy</td></tr>
+      </tbody></table>
+    </div>
+    <div id="m05-prompt" class="tab-content">
+      <div class="prompt-wrap">
+        <div class="prompt-header"><span class="prompt-label">📋 Implementation Prompt — HR & Payroll</span><button class="copy-btn" onclick="copyPrompt(this,'prompt-m05')">Copy</button></div>
+        <div class="prompt-code" id="prompt-m05">You are building Module 05: HR & Payroll for my ERPNext Flutter app.
+
+CONTEXT:
+- ERPNext base URL: {ERPNEXT_URL}
+- Modules 01–04 (accounting, sales, purchase, inventory) routers already exist
+- Ethiopian payroll rules: Income tax progressive brackets 0%→10%→15%→20%→25%→30%→35%
+- Pension: employee 7% + employer 11% of basic salary (mandatory deduction)
+- Currency: ETB. Fiscal year: Ethiopian calendar if needed (Pagume month support)
+
+TASK:
+
+1. FASTAPI ROUTES — /fastapi_backend/routers/hr.py:
+   GET/POST  /hr/employees                        → Employee list with department/status filter, create employee
+   GET       /hr/employees/{id}                   → Full employee profile: personal, job, salary, documents
+   PUT       /hr/employees/{id}                   → Update employee details, promotion, transfer, increment
+   GET/POST  /hr/recruitment/job-openings         → Job openings and create new vacancy
+   GET/POST  /hr/recruitment/applicants           → Job applicants list with status filter
+   PUT       /hr/recruitment/applicants/{id}      → Update applicant status, schedule interview
+   POST      /hr/recruitment/applicants/{id}/hire → Convert applicant to Employee record
+   GET/POST  /hr/leave/applications               → Leave requests: list pending, create, approve/reject
+   GET       /hr/leave/balance/{employee_id}      → Leave balance per type for employee
+   GET       /hr/leave/calendar                   → Team leave calendar data for date range
+   GET/POST  /hr/attendance                       → Daily attendance: mark, view, filter by dept
+   POST      /hr/attendance/checkin               → Mobile GPS check-in from Flutter app with location
+   POST      /hr/attendance/bulk                  → Bulk CSV attendance upload
+   GET/POST  /hr/payroll/run                      → Run payroll for period: auto-generate all salary slips
+   GET       /hr/payroll/slips                    → All salary slips for a period
+   GET       /hr/payroll/slips/{id}               → Individual salary slip with full breakdown
+   GET       /hr/payroll/slips/employee/{emp_id}  → Salary slip history for one employee
+   POST      /hr/payroll/slips/{id}/submit        → Submit slip → calls accounting router to post journal entry
+   GET/POST  /hr/loans                            → Employee loan applications and approval
+   GET       /hr/loans/{id}/schedule              → Loan repayment schedule
+   GET/POST  /hr/expense-claims                   → Expense submissions and approval
+   GET/POST  /hr/appraisals                       → Performance appraisal list and create
+   GET       /hr/dashboard                        → Headcount, today attendance %, payroll due, pending leaves
+
+2. PYDANTIC MODELS — /fastapi_backend/models/hr.py
+   Include:
+   - EthiopianTaxCalculator class: calculate progressive income tax from taxable income
+   - PensionCalculator: employee 7% + employer 11% of basic salary
+   - SalarySlipBreakdown: all earnings, deductions, gross, total deductions, net pay
+   - AttendanceCheckIn with GPS coordinates (lat, lng) for mobile check-in
+
+3. FLUTTER SCREENS — /flutter_app/lib/screens/hr/:
+   hr_dashboard.dart          → Headcount cards by dept, attendance donut chart, leave requests list, payroll status card
+   employees_screen.dart      → Employee list: photo avatar, name, department, designation, status badge. Search + filter.
+   employee_detail.dart       → Profile hero, tabs: Overview / Leave / Payslips / Loans / Documents / Performance
+   attendance_screen.dart     → Daily attendance table + monthly calendar heatmap. Check-in button with GPS.
+   leave_screen.dart          → My Leave tab (apply, balance) + Team Leave tab (approve/reject queue)
+   leave_calendar.dart        → Monthly calendar showing team leave — colored by department
+   payroll_dashboard.dart     → Run payroll form (period + dept selector), slip generation progress, submit button
+   salary_slip_detail.dart    → Earnings table, Deductions table, Net Pay prominent, Tax breakdown accordion, Download PDF button
+   loans_screen.dart          → Loan list, apply form, repayment schedule chart (fl_chart area chart)
+   expense_claims.dart        → Expense list, submit claim form with photo upload, approval queue for managers
+   appraisal_screen.dart      → KPI scoring sliders per criteria, overall rating, link to increment/bonus
+   recruitment_screen.dart    → Job openings list, applicant pipeline Kanban (Applied→Interview→Offer→Hired)
+
+4. HELPER — /fastapi_backend/utils/ethiopia_payroll.py:
+   def calculate_income_tax(taxable_income: float) -> float:
+       # Progressive Ethiopian income tax brackets
+       # 0–600: 0%, 601–1650: 10%, 1651–3200: 15%, 3201–5250: 20%
+       # 5251–7800: 25%, 7801–10900: 30%, above 10900: 35%
+       brackets = [(600,0),(1650,0.10),(3200,0.15),(5250,0.20),(7800,0.25),(10900,0.30),(float('inf'),0.35)]
+       # implement step calculation and return tax amount
+
+   def calculate_pension(basic_salary: float) -> dict:
+       return {"employee": basic_salary * 0.07, "employer": basic_salary * 0.11}
+
+5. INTEGRATION:
+   Payroll Entry submit → POST /accounting/journal with:
+       Debit: Salary Expense account (gross payroll)
+       Credit: Salary Payable, Tax Payable, Pension Payable accounts
+   Expense Claim approve → POST /accounting/journal (debit expense, credit payable)
+   Salesperson commission → receive trigger from sales module, add to Additional Salary
+   Mobile check-in → store GPS coordinates, flag if outside geofence
+   Loan EMI → auto-add as deduction in monthly salary slip generation
+
+Use Material 3, Riverpod, fl_chart. ETB formatting. Ethiopian calendar support if possible.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- abbreviated remaining ERPNext modules 03,04,06-12 -->
+<div id="m03"><div class="module-header" style="background:linear-gradient(135deg,#7B2D8B,#581C87)"><div class="module-num">03</div><h2>Purchase & Procurement</h2><span class="mod-tag">ERPNext Module</span></div>
+<div class="module-body"><div class="desc-box">Controls everything you buy — from requesting materials to paying suppliers. Full audit trail of every purchase decision, auto-generates purchase orders when stock runs low, and enforces 3-way match (PO + Receipt + Invoice) before payment.</div>
+<div class="tabs"><div class="tab active" onclick="switchTab(this,'m03-f')">Features</div><div class="tab" onclick="switchTab(this,'m03-p')">Implementation Prompt</div></div>
+<div id="m03-f" class="tab-content active"><ul class="feat-list"><li>Supplier Master with ratings</li><li>Material Request from any dept</li><li>Request for Quotation to multiple suppliers</li><li>Supplier Quotation comparison</li><li>Purchase Order with approval workflow</li><li>Purchase Receipt (GRN)</li><li>3-Way Match verification</li><li>Purchase Invoice &amp; payment</li><li>Landed Cost voucher</li><li>Auto Reorder alerts</li><li>Subcontracting support</li><li>Spend analytics by supplier/category</li></ul></div>
+<div id="m03-p" class="tab-content"><div class="prompt-wrap"><div class="prompt-header"><span class="prompt-label">📋 Implementation Prompt</span><button class="copy-btn" onclick="copyPrompt(this,'prompt-m03')">Copy</button></div>
+<div class="prompt-code" id="prompt-m03">You are building Module 03: Purchase & Procurement for my ERPNext Flutter app.
+
+CONTEXT: Modules 01 (accounting) and 04 (inventory) routers are key dependencies.
+
+1. FASTAPI ROUTES — /fastapi_backend/routers/purchase.py:
+   GET/POST /purchase/suppliers                → Supplier list and create
+   GET/POST /purchase/material-requests        → Material requests from any dept
+   POST     /purchase/material-requests/{id}/approve → Approve → convert to PO
+   GET/POST /purchase/orders                   → PO list and create
+   POST     /purchase/orders/{id}/submit       → Submit PO (notify supplier via email)
+   GET/POST /purchase/receipts                 → GRN list and create (triggers inventory stock increase)
+   GET/POST /purchase/invoices                 → Purchase invoice list and create
+   POST     /purchase/invoices/{id}/match      → 3-way match (PO + Receipt + Invoice verification)
+   POST     /purchase/invoices/{id}/pay        → Record payment → calls accounting module
+   GET      /purchase/analytics                → Spend by supplier, category, period
+   GET      /purchase/dashboard                → Pending POs, overdue invoices, reorder alerts
+
+2. PYDANTIC MODELS — /fastapi_backend/models/purchase.py
+
+3. FLUTTER SCREENS — /flutter_app/lib/screens/purchase/:
+   purchase_dashboard.dart  → KPIs: pending POs, overdue invoices, monthly spend chart
+   suppliers_screen.dart    → Supplier list with quality rating stars
+   supplier_detail.dart     → Profile, PO history, performance metrics, quality score
+   material_requests.dart   → Pending approval queue with one-tap approve
+   purchase_orders.dart     → PO list with status: Draft/Submitted/Received/Billed/Paid
+   create_po.dart           → PO form: supplier picker, item lines, delivery date, tax
+   receipts_screen.dart     → GRN list, create receipt against PO
+   purchase_analytics.dart  → Spend charts: by supplier (pie), by category (bar), monthly trend
+
+4. INTEGRATION:
+   Purchase Receipt submit → POST /inventory/stock-entry to increase stock
+   Purchase Invoice approve → POST /accounting/journal to post payable entry
+   Stock reorder alert (from inventory module) → auto-create Material Request here
+   3-way match fail → block payment, notify manager via Rocket.Chat</div></div></div>
+</div></div></div>
+
+<div id="m04"><div class="module-header" style="background:linear-gradient(135deg,#B45309,#92400E)"><div class="module-num">04</div><h2>Inventory & Stock</h2><span class="mod-tag">ERPNext Module</span></div>
+<div class="module-body"><div class="desc-box">Real-time visibility into every item across all warehouses. Tracks every movement — receipts, issues, transfers — with full audit trail. Connects to Sales, Purchase, and Manufacturing so stock is always accurate without manual updates.</div>
+<div class="tabs"><div class="tab active" onclick="switchTab(this,'m04-f')">Features</div><div class="tab" onclick="switchTab(this,'m04-p')">Implementation Prompt</div></div>
+<div id="m04-f" class="tab-content active"><ul class="feat-list"><li>Item Master with variants and UOM</li><li>Multi-warehouse management</li><li>Full Stock Ledger with audit trail</li><li>Batch &amp; Serial number tracking</li><li>Reorder level alerts</li><li>Stock Reconciliation (physical count)</li><li>FIFO / Moving Average valuation</li><li>Quality Inspection gate</li><li>Stock Ageing report</li><li>Landed Cost Voucher</li><li>Material Transfer between warehouses</li><li>Real-time stock dashboard</li></ul></div>
+<div id="m04-p" class="tab-content"><div class="prompt-wrap"><div class="prompt-header"><span class="prompt-label">📋 Implementation Prompt</span><button class="copy-btn" onclick="copyPrompt(this,'prompt-m04')">Copy</button></div>
+<div class="prompt-code" id="prompt-m04">You are building Module 04: Inventory & Stock for my ERPNext Flutter app.
+
+CONTEXT: Modules 01 (accounting), 02 (sales), 03 (purchase) already exist.
+
+1. FASTAPI ROUTES — /fastapi_backend/routers/inventory.py:
+   GET/POST  /inventory/items              → Item catalog: list, search, create
+   GET       /inventory/items/{id}         → Item detail: current stock per warehouse, price history
+   GET/POST  /inventory/warehouses         → Warehouse list and create
+   GET       /inventory/stock-balance      → Live stock levels per item per warehouse
+   GET       /inventory/stock-ledger       → Full movement history with filters
+   POST      /inventory/stock-entry        → Create stock entry (receipt/issue/transfer) — called by sales+purchase modules
+   POST      /inventory/transfers          → Transfer stock between warehouses
+   POST      /inventory/reconciliation     → Stock reconciliation (physical count adjustment)
+   GET       /inventory/reorder-alerts     → Items at or below reorder level
+   POST      /inventory/reorder-alerts/process → Auto-create Material Request in purchase module
+   GET       /inventory/analytics          → Stock value, turnover, ageing report
+   GET       /inventory/dashboard          → Total stock value, low stock count, recent movements
+
+2. PYDANTIC MODELS — /fastapi_backend/models/inventory.py
+
+3. FLUTTER SCREENS — /flutter_app/lib/screens/inventory/:
+   inventory_dashboard.dart  → Total value card, low stock alert list, movement sparklines
+   items_screen.dart         → Item catalog: image, name, code, category, stock level color indicator
+   item_detail.dart          → Stock per warehouse table, price history chart, recent movements
+   stock_balance.dart        → Live stock grid: green (healthy) / amber (low) / red (out of stock)
+   transfers_screen.dart     → Transfer form: from warehouse, to warehouse, item, qty
+   reconciliation.dart       → Physical count entry form: scan barcode or search item
+   reorder_alerts.dart       → Alert list: item, current qty, reorder level, one-tap Create PO button
+   stock_analytics.dart      → Stock value trend, top items by value, slow mover report
+
+4. INTEGRATION:
+   Delivery Note (sales module) → call POST /inventory/stock-entry to deduct stock
+   Purchase Receipt (purchase module) → call POST /inventory/stock-entry to add stock
+   Work Order start (manufacturing) → call POST /inventory/stock-entry to issue raw materials
+   Work Order complete → call POST /inventory/stock-entry to receive finished goods
+   Stock hits reorder level → call POST /purchase/material-requests automatically</div></div></div>
+</div></div></div>
+
+<!-- Modules 06-12 compact -->
+<div id="m06"><div class="module-header" style="background:linear-gradient(135deg,#B91C1C,#991B1B)"><div class="module-num">06</div><h2>CRM & Sales Pipeline</h2><span class="mod-tag">ERPNext Module</span></div>
+<div class="module-body"><div class="desc-box">Full customer acquisition journey from first lead to closed deal. Tracks every interaction, automates follow-ups, and gives a visual pipeline so no opportunity is ever lost. Won opportunities convert directly to Sales Quotations.</div>
+<div class="tabs"><div class="tab active" onclick="switchTab(this,'m06-f')">Features</div><div class="tab" onclick="switchTab(this,'m06-p')">Implementation Prompt</div></div>
+<div id="m06-f" class="tab-content active"><ul class="feat-list"><li>Lead capture &amp; qualification</li><li>Opportunity Kanban pipeline</li><li>Activity logging (calls/meetings/emails)</li><li>Email integration per contact</li><li>Quotation from won opportunity</li><li>Customer conversion in one click</li><li>Campaign management &amp; ROI</li><li>Sales forecasting by probability</li><li>Lost reason analysis</li><li>Contact management</li><li>Salesperson performance dashboard</li><li>Pipeline aging report</li></ul></div>
+<div id="m06-p" class="tab-content"><div class="prompt-wrap"><div class="prompt-header"><span class="prompt-label">📋 Implementation Prompt</span><button class="copy-btn" onclick="copyPrompt(this,'prompt-m06')">Copy</button></div>
+<div class="prompt-code" id="prompt-m06">You are building Module 06: CRM & Sales Pipeline for my ERPNext Flutter app.
+
+1. FASTAPI ROUTES — /fastapi_backend/routers/crm.py:
+   GET/POST /crm/leads                   → Lead list and create
+   PUT      /crm/leads/{id}              → Update, change status, qualify
+   POST     /crm/leads/{id}/convert      → Convert to Opportunity
+   GET/POST /crm/opportunities           → Pipeline data all stages
+   PUT      /crm/opportunities/{id}      → Update stage, probability, expected value
+   POST     /crm/opportunities/{id}/won  → Mark won → auto-create Quotation in sales module
+   POST     /crm/opportunities/{id}/lost → Mark lost with reason
+   GET/POST /crm/activities              → Log calls, emails, meetings against lead/opportunity
+   GET/POST /crm/contacts                → Contact management
+   GET      /crm/dashboard              → Pipeline value, conversion rate, follow-ups due today
+   GET      /crm/analytics              → Win rate, lead source pie, pipeline by stage bar chart
+
+2. FLUTTER SCREENS — /flutter_app/lib/screens/crm/:
+   crm_dashboard.dart        → Pipeline funnel chart, conversion rate card, tasks due today list
+   leads_screen.dart         → Lead list: source badge (web/phone/walk-in), quick qualify button
+   lead_detail.dart          → Profile, activity timeline, convert to opportunity button
+   pipeline_screen.dart      → Kanban: New → Qualified → Proposal → Negotiation → Won/Lost
+   opportunity_detail.dart   → Value, probability, expected close, activity log, next action
+   activity_log.dart         → Log call/meeting/email form with outcome and next follow-up date
+   contacts_screen.dart      → Contact list with company, role, last interaction
+
+3. INTEGRATION:
+   Won opportunity → POST /sales/quotations to create quotation automatically
+   New customer created → sync to /sales/customers master
+   Customer balance → GET /accounting/customers/{id}/balance for CRM display
+   Customer chat in Chatwoot → link conversation to CRM contact by email/phone match</div></div></div>
+</div></div></div>
+
+<div id="m07"><div class="module-header" style="background:linear-gradient(135deg,#4338CA,#3730A3)"><div class="module-num">07</div><h2>Projects & Task Management</h2><span class="mod-tag">ERPNext Module</span></div>
+<div class="module-body"><div class="desc-box">For service and project-based businesses. Track every project from initiation to completion with tasks, timelines, resource assignment, budget tracking, and billing. Timesheets link to HR payroll and project invoices link to Accounting.</div>
+<div class="tabs"><div class="tab active" onclick="switchTab(this,'m07-p')">Implementation Prompt</div></div>
+<div id="m07-p" class="tab-content active"><div class="prompt-wrap"><div class="prompt-header"><span class="prompt-label">📋 Implementation Prompt</span><button class="copy-btn" onclick="copyPrompt(this,'prompt-m07')">Copy</button></div>
+<div class="prompt-code" id="prompt-m07">You are building Module 07: Projects & Task Management for my ERPNext Flutter app.
+
+1. FASTAPI ROUTES — /fastapi_backend/routers/projects.py:
+   GET/POST /projects/                       → Project list and create
+   GET      /projects/{id}                   → Full detail: tasks, budget, team
+   GET/POST /projects/{id}/tasks            → Tasks for project
+   PUT      /projects/tasks/{id}            → Update status, progress, assignee
+   GET/POST /projects/{id}/timesheets       → Log and view time entries per task
+   GET      /projects/{id}/budget           → Budget vs actual spend
+   POST     /projects/{id}/invoice          → Bill customer from timesheets → calls sales module
+   GET      /projects/my-tasks             → All tasks assigned to logged-in user
+   GET      /projects/dashboard            → Active projects, my tasks today, billable hours this week
+
+2. FLUTTER SCREENS — /flutter_app/lib/screens/projects/:
+   projects_dashboard.dart  → Active project cards with % complete bars, my tasks quick list
+   projects_list.dart       → All projects: status chip, budget indicator, due date
+   project_detail.dart      → Overview tab / Tasks tab / Budget tab / Team tab
+   tasks_kanban.dart        → Drag-and-drop Kanban: Open → In Progress → Review → Done
+   timesheet_screen.dart    → Log hours: project picker, task picker, hours, start/stop timer button
+   project_budget.dart      → Budget bar: allocated vs spent, cost breakdown table
+
+3. INTEGRATION:
+   Service Sales Order confirmed → POST /projects/ to auto-create project
+   Timesheet submitted → notify HR module for payroll cost allocation
+   Project expense → POST /accounting/journal with project cost center
+   Task due tomorrow → send Rocket.Chat notification to assigned employee</div></div></div>
+</div></div></div>
+
+<div id="m08"><div class="module-header" style="background:linear-gradient(135deg,#92400E,#78350F)"><div class="module-num">08</div><h2>Manufacturing & Production</h2><span class="mod-tag">ERPNext Module</span></div>
+<div class="module-body"><div class="desc-box">For businesses that make products. Manages entire production from bill of materials and work orders to actual tracking and quality control. Auto-deducts raw materials and adds finished goods when production completes.</div>
+<div class="tabs"><div class="tab active" onclick="switchTab(this,'m08-p')">Implementation Prompt</div></div>
+<div id="m08-p" class="tab-content active"><div class="prompt-wrap"><div class="prompt-header"><span class="prompt-label">📋 Implementation Prompt</span><button class="copy-btn" onclick="copyPrompt(this,'prompt-m08')">Copy</button></div>
+<div class="prompt-code" id="prompt-m08">You are building Module 08: Manufacturing & Production for my ERPNext Flutter app.
+
+1. FASTAPI ROUTES — /fastapi_backend/routers/manufacturing.py:
+   GET/POST /manufacturing/bom                     → BOM list and create
+   GET      /manufacturing/bom/{id}                → BOM with full component tree
+   GET/POST /manufacturing/work-orders             → Work order list and create
+   POST     /manufacturing/work-orders/{id}/start  → Start: deduct raw materials from inventory
+   POST     /manufacturing/work-orders/{id}/complete → Complete: add finished goods to inventory
+   GET/POST /manufacturing/job-cards               → Job card tracking per operation
+   GET/POST /manufacturing/production-plan         → Plan production from sales demand
+   GET      /manufacturing/dashboard               → Active WOs, efficiency KPI, material shortages
+
+2. FLUTTER SCREENS — /flutter_app/lib/screens/manufacturing/:
+   manufacturing_dashboard.dart  → Active WO cards, production efficiency gauge, shortage alerts
+   bom_screen.dart               → BOM list + expandable tree view of components and quantities
+   work_orders_screen.dart       → WO pipeline: Draft → Active → Completed with progress bars
+   work_order_detail.dart        → Material consumption table, job card steps, progress tracker
+   production_plan.dart          → Plan from demand: link to sales orders + forecasts
+
+3. INTEGRATION:
+   WO start → POST /inventory/stock-entry to issue raw materials
+   WO complete → POST /inventory/stock-entry to receive finished goods
+   Material shortage → POST /purchase/material-requests automatically
+   Production cost → POST /accounting/journal with manufacturing expense entries</div></div></div>
+</div></div></div>
+
+<div id="m09"><div class="module-header" style="background:linear-gradient(135deg,#065F46,#064E3B)"><div class="module-num">09</div><h2>Assets Management</h2><span class="mod-tag">ERPNext Module</span></div>
+<div class="module-body"><div class="desc-box">Track every physical asset from purchase through useful life to disposal. Auto-calculates depreciation and posts accounting entries. Links assets to employees for full accountability.</div>
+<div class="tabs"><div class="tab active" onclick="switchTab(this,'m09-p')">Implementation Prompt</div></div>
+<div id="m09-p" class="tab-content active"><div class="prompt-wrap"><div class="prompt-header"><span class="prompt-label">📋 Implementation Prompt</span><button class="copy-btn" onclick="copyPrompt(this,'prompt-m09')">Copy</button></div>
+<div class="prompt-code" id="prompt-m09">You are building Module 09: Assets Management for my ERPNext Flutter app.
+
+1. FASTAPI ROUTES — /fastapi_backend/routers/assets.py:
+   GET/POST /assets/                       → Asset list and create
+   GET      /assets/{id}                   → Asset detail with depreciation schedule table
+   POST     /assets/{id}/assign            → Assign to employee (updates HR module record)
+   POST     /assets/{id}/transfer          → Transfer between employees/locations
+   POST     /assets/{id}/dispose           → Disposal with gain/loss calc → posts to accounting
+   GET/POST /assets/{id}/maintenance       → Maintenance schedule and service history log
+   POST     /assets/depreciation/run       → Monthly depreciation run → posts to accounting
+   GET      /assets/dashboard              → Total asset value, depreciation this month, maintenance due alerts
+
+2. FLUTTER SCREENS — /flutter_app/lib/screens/assets/:
+   assets_dashboard.dart   → Total NBV card, depreciation chart, maintenance due list
+   assets_list.dart        → Asset grid: photo, name, category, location, assigned to, status badge
+   asset_detail.dart       → Profile card, depreciation schedule chart, assignment history timeline
+   maintenance_screen.dart → Schedule calendar + service log with cost tracking
+   disposal_screen.dart    → Disposal form: sale/scrap/write-off, gain/loss auto-calculated
+
+3. INTEGRATION:
+   Purchase Receipt for fixed asset → auto-create Asset record here
+   Monthly depreciation → POST /accounting/journal (debit depreciation expense, credit accumulated depreciation)
+   Asset assigned to employee → update employee record in HR module
+   Maintenance cost → POST /accounting/journal with maintenance expense entry</div></div></div>
+</div></div></div>
+
+<div id="m10"><div class="module-header" style="background:linear-gradient(135deg,#1D4ED8,#1E40AF)"><div class="module-num">10</div><h2>Support & Helpdesk</h2><span class="mod-tag">ERPNext Module</span></div>
+<div class="module-body"><div class="desc-box">Customer support ticket management with SLA enforcement. When Chatwoot customer chats are escalated, they automatically become support tickets — giving agents a unified place to resolve all issues.</div>
+<div class="tabs"><div class="tab active" onclick="switchTab(this,'m10-p')">Implementation Prompt</div></div>
+<div id="m10-p" class="tab-content active"><div class="prompt-wrap"><div class="prompt-header"><span class="prompt-label">📋 Implementation Prompt</span><button class="copy-btn" onclick="copyPrompt(this,'prompt-m10')">Copy</button></div>
+<div class="prompt-code" id="prompt-m10">You are building Module 10: Support & Helpdesk for my ERPNext Flutter app.
+
+1. FASTAPI ROUTES — /fastapi_backend/routers/support.py:
+   GET/POST /support/tickets                  → Ticket list with status/priority filters and create
+   GET      /support/tickets/{id}             → Full ticket with conversation thread
+   PUT      /support/tickets/{id}             → Update status, assignee, priority
+   POST     /support/tickets/{id}/reply       → Post reply → also sends via Chatwoot to customer
+   POST     /support/tickets/{id}/note        → Internal agent note (not visible to customer)
+   POST     /support/tickets/{id}/close       → Close ticket
+   GET      /support/sla/breaches             → Tickets currently breaching SLA — urgent alerts
+   GET/POST /support/warranty-claims          → Warranty claim: validate serial number vs Sales Invoice
+   GET      /support/dashboard                → Open ticket count, SLA breach alerts, avg resolution time
+   POST     /support/webhook/chatwoot         → Receive Chatwoot conversation escalation as new ticket
+
+2. FLUTTER SCREENS — /flutter_app/lib/screens/support/:
+   support_dashboard.dart   → Open tickets by priority, SLA breach red counter, avg resolution KPI
+   tickets_screen.dart      → Tabs: My Tickets / All / Unassigned / Breach. Color by priority.
+   ticket_detail.dart       → Conversation thread, reply box, internal notes toggle, SLA countdown timer
+   create_ticket.dart       → Manual ticket: customer picker, priority, category, description
+   sla_monitor.dart         → Live SLA dashboard: countdown timers for at-risk tickets
+   warranty_screen.dart     → Serial number lookup → validates against Sales Invoice
+
+3. INTEGRATION:
+   Chatwoot webhook → auto-create ticket when conversation is escalated by agent
+   Ticket reply → simultaneously POST to /chatwoot/conversations/{id}/messages
+   Warranty validation → GET /sales/invoices?serial_number={sn} to verify entitlement
+   Maintenance visit parts → POST /inventory/stock-entry to deduct spare parts from stock</div></div></div>
+</div></div></div>
+
+<div id="m11"><div class="module-header" style="background:linear-gradient(135deg,#6D28D9,#5B21B6)"><div class="module-num">11</div><h2>Website & E-Commerce</h2><span class="mod-tag">ERPNext Module</span></div>
+<div class="module-body"><div class="desc-box">Build an online store directly from ERPNext. Product catalog, stock levels, and pricing are always in sync with the ERP. Customer orders flow directly into the Sales module with Telebirr payment support.</div>
+<div class="tabs"><div class="tab active" onclick="switchTab(this,'m11-p')">Implementation Prompt</div></div>
+<div id="m11-p" class="tab-content active"><div class="prompt-wrap"><div class="prompt-header"><span class="prompt-label">📋 Implementation Prompt</span><button class="copy-btn" onclick="copyPrompt(this,'prompt-m11')">Copy</button></div>
+<div class="prompt-code" id="prompt-m11">You are building Module 11: Website & E-Commerce for my ERPNext Flutter app.
+
+1. FASTAPI ROUTES — /fastapi_backend/routers/website.py:
+   GET  /website/products             → Published product catalog with real-time stock from inventory
+   GET  /website/products/{slug}      → Product detail page data
+   POST /website/cart                 → Add to cart (creates ERPNext Quotation)
+   GET  /website/cart                 → Current cart contents
+   POST /website/checkout             → Place order → creates Sales Order in sales module
+   POST /website/checkout/telebirr    → Initiate Telebirr payment for online order
+   GET  /website/orders/{customer_id} → Customer order history
+   POST /website/leads                → Contact form → creates Lead in CRM module
+   GET  /website/portal               → Customer portal: orders, invoices, tickets
+
+2. FLUTTER SCREENS (customer-facing) — /flutter_app/lib/screens/storefront/:
+   storefront.dart         → Product grid: image, name, price (ETB), stock badge, search + filter
+   product_detail.dart     → Product page: images gallery, description, Add to Cart button
+   cart_screen.dart        → Cart: item list, quantity +/-, remove, subtotal, VAT, total
+   checkout.dart           → Delivery address, payment method selector, Telebirr pay button
+   order_confirmation.dart → Success screen: order number, estimated delivery, track button
+   customer_portal.dart    → My Orders / My Invoices / My Tickets tabs
+
+3. INTEGRATION:
+   Checkout → POST /sales/orders to create Sales Order
+   Telebirr payment success → POST /accounting/payments/telebirr/callback
+   Product availability → real-time from GET /inventory/stock-balance
+   Contact form → POST /crm/leads to create Lead automatically</div></div></div>
+</div></div></div>
+
+<div id="m12"><div class="module-header" style="background:linear-gradient(135deg,#047857,#065F46)"><div class="module-num">12</div><h2>Quality Management</h2><span class="mod-tag">ERPNext Module</span></div>
+<div class="module-body"><div class="desc-box">Ensures every product meets quality standards. Inspection checklists at goods receipt, production stages, and delivery with non-conformance tracking and corrective action management.</div>
+<div class="tabs"><div class="tab active" onclick="switchTab(this,'m12-p')">Implementation Prompt</div></div>
+<div id="m12-p" class="tab-content active"><div class="prompt-wrap"><div class="prompt-header"><span class="prompt-label">📋 Implementation Prompt</span><button class="copy-btn" onclick="copyPrompt(this,'prompt-m12')">Copy</button></div>
+<div class="prompt-code" id="prompt-m12">You are building Module 12: Quality Management for my ERPNext Flutter app.
+
+1. FASTAPI ROUTES — /fastapi_backend/routers/quality.py:
+   GET/POST /quality/inspections              → Inspection queue and create
+   PUT      /quality/inspections/{id}         → Record results per criteria (pass/fail/value)
+   POST     /quality/inspections/{id}/submit  → Submit: pass → release stock, fail → put batch on hold
+   GET/POST /quality/non-conformances         → NCR list and create from failed inspection
+   GET/POST /quality/actions                  → Corrective/preventive actions with owner and deadline
+   PUT      /quality/actions/{id}/complete    → Mark corrective action done
+   GET      /quality/dashboard                → Pass rate gauge, open NCRs, overdue actions
+
+2. FLUTTER SCREENS — /flutter_app/lib/screens/quality/:
+   quality_dashboard.dart   → Pass rate circular gauge, open NCR count, defect trend chart
+   inspections_screen.dart  → Queue: Pending / Pass / Fail color tabs
+   inspection_form.dart     → Checklist: criteria list, pass/fail toggle per item, photo upload
+   ncr_screen.dart          → NCR list with severity (Critical/Major/Minor) color badges
+   ncr_detail.dart          → Root cause, affected qty, photos, linked corrective actions
+   actions_screen.dart      → CA list with owner avatar, deadline progress bar, status
+
+3. INTEGRATION:
+   Purchase Receipt submit → auto-create Quality Inspection for incoming items
+   Work Order step complete → trigger in-process inspection
+   Inspection FAIL → PUT /inventory/batches/{id}/hold to block stock usage
+   Customer complaint (from support module) → auto-create NCR here
+   Supplier NCR → update supplier quality score in purchase module</div></div></div>
+</div></div></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- CHATWOOT -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div id="chatwoot">
+  <div class="module-header" style="background:linear-gradient(135deg,#E65100,#BF360C)">
+    <div class="module-num">CW</div><h2>Chatwoot — Customer Chat System</h2><span class="mod-tag">Chat Integration — Full Detail</span>
+  </div>
+  <div class="module-body">
+    <div class="desc-box">Customer-facing omnichannel messaging platform. Handles inbound customer conversations from website widget, WhatsApp, email, and other channels — all in one inbox. Agents can manage conversations, assign to teams, escalate to ERPNext support tickets, and track performance. 100% free self-hosted Community Edition.</div>
+    <div class="info-row">
+      <div class="info-pill"><strong>Base URL</strong><span>{CHATWOOT_URL}/api/v1/</span></div>
+      <div class="info-pill"><strong>Auth</strong><span>api_access_token in header: api_access_token: {TOKEN}</span></div>
+      <div class="info-pill"><strong>WebSocket</strong><span>ws://{CHATWOOT_URL}/cable — for real-time conversation events</span></div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(this,'cw-features')">All Features & APIs</div>
+      <div class="tab" onclick="switchTab(this,'cw-webhooks')">Webhooks & Events</div>
+      <div class="tab" onclick="switchTab(this,'cw-prompt')">Implementation Prompt</div>
+    </div>
+    <div id="cw-features" class="tab-content active">
+      <h3 class="sub">Inbox & Conversations</h3>
+      <table class="feat-table"><thead><tr><th>Feature</th><th>API Endpoint</th><th>What You Can Do</th></tr></thead><tbody>
+        <tr><td>List Conversations</td><td>GET /api/v1/accounts/{id}/conversations</td><td>All conversations with status, assignee, labels filter. Supports pagination.</td></tr>
+        <tr><td>Get Conversation</td><td>GET /api/v1/accounts/{id}/conversations/{conv_id}</td><td>Full conversation details including contact, assignee, labels, channel.</td></tr>
+        <tr><td>Send Message</td><td>POST /api/v1/accounts/{id}/conversations/{conv_id}/messages</td><td>Send text, image, attachment to customer. Mark as private (internal note) or public.</td></tr>
+        <tr><td>List Messages</td><td>GET /api/v1/accounts/{id}/conversations/{conv_id}/messages</td><td>Full conversation history with timestamps, read receipts, delivery status.</td></tr>
+        <tr><td>Update Status</td><td>PATCH /api/v1/accounts/{id}/conversations/{conv_id}</td><td>Change conversation status: open, resolved, pending, snoozed.</td></tr>
+        <tr><td>Assign Agent</td><td>PATCH /api/v1/accounts/{id}/conversations/{conv_id}/assignments</td><td>Assign conversation to specific agent or team. Triggers notification to agent.</td></tr>
+        <tr><td>Add Labels</td><td>POST /api/v1/accounts/{id}/conversations/{conv_id}/labels</td><td>Tag conversations: urgent, billing, technical, vip etc. for filtering.</td></tr>
+        <tr><td>Conversation Participants</td><td>GET/POST /api/v1/accounts/{id}/conversations/{conv_id}/participants</td><td>Add agents as watchers/participants without making them primary assignee.</td></tr>
+      </tbody></table>
+      <h3 class="sub">Contacts Management</h3>
+      <table class="feat-table"><thead><tr><th>Feature</th><th>API Endpoint</th><th>What You Can Do</th></tr></thead><tbody>
+        <tr><td>Search Contacts</td><td>GET /api/v1/accounts/{id}/contacts/search?q={term}</td><td>Search contacts by name, email, phone across all channels.</td></tr>
+        <tr><td>Create Contact</td><td>POST /api/v1/accounts/{id}/contacts</td><td>Create contact with name, email, phone, company name, custom attributes.</td></tr>
+        <tr><td>Update Contact</td><td>PUT /api/v1/accounts/{id}/contacts/{contact_id}</td><td>Update contact details. Link to ERPNext Customer by storing customer_id in custom attributes.</td></tr>
+        <tr><td>Contact Conversations</td><td>GET /api/v1/accounts/{id}/contacts/{contact_id}/conversations</td><td>All conversations for a specific contact across all channels and time.</td></tr>
+        <tr><td>Contact Notes</td><td>GET/POST /api/v1/accounts/{id}/contacts/{contact_id}/notes</td><td>Add internal notes about a contact — visible to all agents.</td></tr>
+        <tr><td>Merge Contacts</td><td>POST /api/v1/accounts/{id}/contacts/merge</td><td>Merge duplicate contacts keeping full conversation history.</td></tr>
+      </tbody></table>
+      <h3 class="sub">Team & Agent Management</h3>
+      <table class="feat-table"><thead><tr><th>Feature</th><th>API Endpoint</th><th>What You Can Do</th></tr></thead><tbody>
+        <tr><td>List Agents</td><td>GET /api/v1/accounts/{id}/agents</td><td>All agents with role (agent/administrator), availability status (online/busy/offline).</td></tr>
+        <tr><td>Create Agent</td><td>POST /api/v1/accounts/{id}/agents</td><td>Invite new agent by email — they receive invite link automatically.</td></tr>
+        <tr><td>List Teams</td><td>GET /api/v1/accounts/{id}/teams</td><td>All teams: support, billing, technical, sales. With agent count per team.</td></tr>
+        <tr><td>Team Conversations</td><td>GET /api/v1/accounts/{id}/conversations?team_id={id}</td><td>Filter all conversations assigned to specific team.</td></tr>
+        <tr><td>Update Availability</td><td>PUT /api/v1/profile</td><td>Agent sets their own availability: Online, Busy, Offline — affects auto-assignment.</td></tr>
+      </tbody></table>
+      <h3 class="sub">Reports & Analytics</h3>
+      <table class="feat-table"><thead><tr><th>Report</th><th>API Endpoint</th><th>Metrics Available</th></tr></thead><tbody>
+        <tr><td>Account Summary</td><td>GET /api/v1/accounts/{id}/reports/summary</td><td>Open conversations, resolved, avg resolution time, avg first response time.</td></tr>
+        <tr><td>Conversation Volume</td><td>GET /api/v1/accounts/{id}/reports?metric=account&type=account</td><td>Daily/weekly/monthly conversation volume charts.</td></tr>
+        <tr><td>Agent Performance</td><td>GET /api/v1/accounts/{id}/reports?type=agent</td><td>Per-agent: conversations handled, resolution time, CSAT score, first response time.</td></tr>
+        <tr><td>Team Performance</td><td>GET /api/v1/accounts/{id}/reports?type=team</td><td>Per-team conversation volumes and resolution metrics.</td></tr>
+        <tr><td>CSAT Reports</td><td>GET /api/v1/accounts/{id}/reports/agents/conversations</td><td>Customer satisfaction survey results per agent and overall.</td></tr>
+        <tr><td>Label Reports</td><td>GET /api/v1/accounts/{id}/reports?type=label</td><td>Conversation volume by label — identify top issue categories.</td></tr>
+      </tbody></table>
+      <h3 class="sub">Inboxes & Channels</h3>
+      <ul class="feat-list">
+        <li>Website Live Chat Widget (JavaScript embed)</li>
+        <li>WhatsApp Business API channel</li>
+        <li>Email inbox (IMAP/SMTP)</li>
+        <li>Facebook Messenger channel</li>
+        <li>Instagram Direct Messages</li>
+        <li>Twitter / X DMs</li>
+        <li>Telegram Bot</li>
+        <li>API Channel (custom integration)</li>
+        <li>SMS via Twilio</li>
+        <li>Multiple inboxes per account</li>
+      </ul>
+    </div>
+    <div id="cw-webhooks" class="tab-content">
+      <div class="note-box"><strong>Real-time Integration:</strong> Configure Chatwoot webhooks in Settings → Integrations → Webhooks. Point them to your FastAPI backend URL. Your FastAPI endpoint receives these events and triggers actions in ERPNext, Rocket.Chat, or sends notifications.</div>
+      <table class="feat-table"><thead><tr><th>Webhook Event</th><th>When It Fires</th><th>What Your FastAPI Does</th></tr></thead><tbody>
+        <tr><td>conversation_created</td><td>New customer conversation starts</td><td>Check if contact matches CRM Lead/Customer. Auto-assign to team based on channel.</td></tr>
+        <tr><td>conversation_updated</td><td>Status, assignee, or label changes</td><td>Update linked ERPNext Support Ticket status to match.</td></tr>
+        <tr><td>message_created</td><td>New message from customer or agent</td><td>Log in ERPNext ticket history. Notify assigned agent via Rocket.Chat DM.</td></tr>
+        <tr><td>conversation_resolved</td><td>Conversation marked resolved</td><td>Auto-close linked ERPNext Support Ticket. Trigger CSAT survey send.</td></tr>
+        <tr><td>contact_created</td><td>New contact created in Chatwoot</td><td>Search ERPNext CRM for matching Lead by email/phone. Link if found, create Lead if not.</td></tr>
+        <tr><td>webwidget_triggered</td><td>Customer opens chat widget on website</td><td>Log page URL as lead source context. Pre-fill contact info if customer is logged in.</td></tr>
+      </tbody></table>
+    </div>
+    <div id="cw-prompt" class="tab-content">
+      <div class="prompt-wrap">
+        <div class="prompt-header"><span class="prompt-label">📋 Implementation Prompt — Chatwoot Integration</span><button class="copy-btn" onclick="copyPrompt(this,'prompt-cw')">Copy</button></div>
+        <div class="prompt-code" id="prompt-cw">You are building the complete Chatwoot integration for my ERPNext Flutter app.
+
+CONTEXT:
+- Chatwoot self-hosted URL: {CHATWOOT_URL}
+- Chatwoot Account ID: {CHATWOOT_ACCOUNT_ID}
+- Chatwoot API token: {CHATWOOT_API_TOKEN}
+- All ERPNext module routers already exist (accounting, sales, hr, support, crm)
+- FastAPI backend at /fastapi_backend/
+
+TASK:
+
+1. CHATWOOT CLIENT — /fastapi_backend/chatwoot_client.py:
+   Async httpx client with base URL and api_access_token header
+   Methods for every API endpoint listed in the reference document:
+   - get_conversations(status, page, team_id, assignee_id)
+   - get_conversation(conv_id)
+   - send_message(conv_id, content, private=False, attachments=None)
+   - update_conversation(conv_id, status, assignee_id, team_id)
+   - search_contacts(query)
+   - create_contact(name, email, phone, company, custom_attributes)
+   - get_contact_conversations(contact_id)
+   - list_agents()
+   - list_teams()
+   - get_reports_summary(since, until)
+   - get_agent_performance(agent_id, since, until)
+   Proper error handling. Return typed Pydantic models.
+
+2. FASTAPI ROUTES — /fastapi_backend/routers/chatwoot.py:
+   GET  /chatwoot/conversations              → All conversations with filters (status, team, agent)
+   GET  /chatwoot/conversations/{id}        → Conversation detail with full message thread
+   POST /chatwoot/conversations/{id}/reply  → Send reply (calls chatwoot_client.send_message)
+   POST /chatwoot/conversations/{id}/note   → Send private internal note
+   POST /chatwoot/conversations/{id}/assign → Assign to agent or team
+   POST /chatwoot/conversations/{id}/escalate → Mark as escalated → auto-create ERPNext Support Ticket via support router
+   GET  /chatwoot/contacts                  → Contact list with search
+   GET  /chatwoot/contacts/{id}            → Contact detail with all conversation history
+   POST /chatwoot/contacts/{id}/link-crm   → Link Chatwoot contact to ERPNext CRM Lead/Customer
+   GET  /chatwoot/teams                    → Team list with agent counts
+   GET  /chatwoot/agents                   → Agent list with availability status
+   GET  /chatwoot/reports/summary          → Dashboard KPI data
+   GET  /chatwoot/reports/agents           → Agent performance metrics
+   POST /chatwoot/webhooks/receive         → Receive Chatwoot webhook events and route accordingly
+
+3. WEBHOOK HANDLER — in /fastapi_backend/routers/chatwoot.py:
+   POST /chatwoot/webhooks/receive handles:
+   conversation_created  → search CRM for matching contact by email/phone, link if found
+   message_created       → if from customer, notify assigned agent via Rocket.Chat DM
+   conversation_resolved → close linked ERPNext Support Ticket
+   contact_created       → create Lead in CRM module if no existing match
+
+4. PYDANTIC MODELS — /fastapi_backend/models/chatwoot.py:
+   ChatwootConversation, ChatwootMessage, ChatwootContact, ChatwootAgent, ChatwootTeam
+   ChatwootWebhookEvent (union type handling all event types)
+   ReportsSummary, AgentPerformance
+
+5. FLUTTER SCREENS — /flutter_app/lib/screens/chatwoot/:
+   customer_inbox.dart         → Conversation list: contact name, last message preview, time, status badge
+                                  Tabs: All / Open / Pending / Resolved. Pull to refresh.
+   conversation_detail.dart    → Chat bubble UI: customer messages left, agent messages right
+                                  Reply text field with send button. Attachment option.
+                                  Assign button, Status change button, Escalate to Ticket button.
+                                  Private note toggle (yellow background for internal notes)
+   contacts_screen.dart        → Chatwoot contact list with search, link-to-CRM button per contact
+   contact_detail.dart         → Contact info, all past conversations list, notes, ERPNext link badge
+   team_screen.dart            → Agent list with online/busy/offline color dot, team assignment
+   cw_reports.dart             → Today summary KPIs + agent performance table + volume chart (fl_chart)
+
+6. FLUTTER SERVICE — /flutter_app/lib/services/chatwoot_service.dart:
+   WebSocket connection to ws://{CHATWOOT_URL}/cable using web_socket_channel package
+   Subscribe to conversation channel for real-time new message notifications
+   Update conversation list badge count in real time
+   Push notification trigger when new message arrives while app is in background
+
+7. INTEGRATION WIRING:
+   Escalate conversation → POST /support/tickets to create ERPNext ticket with conversation link
+   Support ticket reply → POST /chatwoot/conversations/{id}/reply to send reply to customer
+   CRM contact link → POST /crm/contacts/{id}/chatwoot_id to store link
+   Customer name and company in conversation → match against ERPNext Customer master
+
+Use Material 3. Riverpod. WebSocket for real-time updates. Show unread count badge on tab icon.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- ROCKET.CHAT -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div id="rocketchat">
+  <div class="module-header" style="background:linear-gradient(135deg,#C62828,#B71C1C)">
+    <div class="module-num">RC</div><h2>Rocket.Chat — Team Communication System</h2><span class="mod-tag">Chat Integration — Full Detail</span>
+  </div>
+  <div class="module-body">
+    <div class="desc-box">Internal team messaging, channels, direct messages, group chats, voice/video calls, file sharing, and meeting scheduling — all in one self-hosted platform. Deeply integrated with all ERPNext modules so your team gets automatic notifications when important events happen across the ERP.</div>
+    <div class="info-row">
+      <div class="info-pill"><strong>Base URL</strong><span>{ROCKETCHAT_URL}/api/v1/</span></div>
+      <div class="info-pill"><strong>Auth</strong><span>Headers: X-Auth-Token: {token} and X-User-Id: {userId}</span></div>
+      <div class="info-pill"><strong>WebSocket</strong><span>ws://{ROCKETCHAT_URL}/websocket — DDP protocol for real-time events</span></div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(this,'rc-features')">All Features & APIs</div>
+      <div class="tab" onclick="switchTab(this,'rc-calls')">Calls & Meetings</div>
+      <div class="tab" onclick="switchTab(this,'rc-prompt')">Implementation Prompt</div>
+    </div>
+    <div id="rc-features" class="tab-content active">
+      <h3 class="sub">Authentication</h3>
+      <table class="feat-table"><thead><tr><th>Feature</th><th>API Endpoint</th><th>Details</th></tr></thead><tbody>
+        <tr><td>Login</td><td>POST /api/v1/login</td><td>Returns authToken and userId used in all subsequent request headers.</td></tr>
+        <tr><td>Logout</td><td>POST /api/v1/logout</td><td>Invalidates the current session token.</td></tr>
+        <tr><td>Get Me</td><td>GET /api/v1/me</td><td>Returns current user profile, roles, preferences, avatar.</td></tr>
+        <tr><td>Personal Access Token</td><td>POST /api/v1/users.getPersonalAccessTokens</td><td>Create long-lived tokens for service integrations — used by FastAPI service account.</td></tr>
+      </tbody></table>
+      <h3 class="sub">Channels (Public Rooms)</h3>
+      <table class="feat-table"><thead><tr><th>Feature</th><th>API Endpoint</th><th>What You Can Do</th></tr></thead><tbody>
+        <tr><td>List Channels</td><td>GET /api/v1/channels.list</td><td>All public channels the user can join. Filter by name.</td></tr>
+        <tr><td>Create Channel</td><td>POST /api/v1/channels.create</td><td>Create department or project channels (e.g. #accounting, #project-nexus).</td></tr>
+        <tr><td>Channel Messages</td><td>GET /api/v1/channels.messages?roomId={id}</td><td>All messages in channel with pagination. Search within channel.</td></tr>
+        <tr><td>Post Message</td><td>POST /api/v1/chat.postMessage</td><td>Post text, attachments, or formatted cards to channel. Used for ERP event notifications.</td></tr>
+        <tr><td>Add Members</td><td>POST /api/v1/channels.addMember</td><td>Add users to channel programmatically — e.g. add HR staff to #payroll-alerts.</td></tr>
+        <tr><td>Channel Info</td><td>GET /api/v1/channels.info?roomName={name}</td><td>Channel details including member count, creation date, description.</td></tr>
+      </tbody></table>
+      <h3 class="sub">Direct Messages</h3>
+      <table class="feat-table"><thead><tr><th>Feature</th><th>API Endpoint</th><th>What You Can Do</th></tr></thead><tbody>
+        <tr><td>Open DM</td><td>POST /api/v1/im.create</td><td>Open or get direct message room between two users.</td></tr>
+        <tr><td>DM Messages</td><td>GET /api/v1/im.messages?roomId={id}</td><td>Full DM conversation history with pagination.</td></tr>
+        <tr><td>Send DM</td><td>POST /api/v1/chat.postMessage with roomId</td><td>Send direct notification to specific employee from ERP system events.</td></tr>
+        <tr><td>List DMs</td><td>GET /api/v1/im.list</td><td>All DM rooms for current user sorted by last message.</td></tr>
+      </tbody></table>
+      <h3 class="sub">Group Chats (Private Rooms)</h3>
+      <table class="feat-table"><thead><tr><th>Feature</th><th>API Endpoint</th><th>What You Can Do</th></tr></thead><tbody>
+        <tr><td>Create Group</td><td>POST /api/v1/groups.create</td><td>Create private group for a project or team — only invited members can see it.</td></tr>
+        <tr><td>Group Messages</td><td>GET /api/v1/groups.messages?roomId={id}</td><td>Messages in private group with full history.</td></tr>
+        <tr><td>List Groups</td><td>GET /api/v1/groups.listAll</td><td>All private groups the user is member of.</td></tr>
+        <tr><td>Group Members</td><td>GET /api/v1/groups.members?roomId={id}</td><td>Members list of a private group.</td></tr>
+      </tbody></table>
+      <h3 class="sub">Messages</h3>
+      <table class="feat-table"><thead><tr><th>Feature</th><th>API Endpoint</th><th>What You Can Do</th></tr></thead><tbody>
+        <tr><td>Send Message</td><td>POST /api/v1/chat.postMessage</td><td>Rich messages with text, attachments, action buttons, fields — used for ERP alert cards.</td></tr>
+        <tr><td>Update Message</td><td>POST /api/v1/chat.update</td><td>Edit a sent message — update ERP status notifications when situation changes.</td></tr>
+        <tr><td>Delete Message</td><td>POST /api/v1/chat.delete</td><td>Remove a message by ID.</td></tr>
+        <tr><td>React to Message</td><td>POST /api/v1/chat.react</td><td>Add emoji reaction — acknowledge notifications with 👍 from Flutter app.</td></tr>
+        <tr><td>Search Messages</td><td>GET /api/v1/chat.search?roomId={id}&searchText={text}</td><td>Full-text search within a room.</td></tr>
+        <tr><td>Pin Message</td><td>POST /api/v1/chat.pinMessage</td><td>Pin important messages at top of channel — pin ERP alerts that need action.</td></tr>
+        <tr><td>File Upload</td><td>POST /api/v1/rooms.upload/{roomId}</td><td>Upload files, images, PDFs — share reports and documents in team channels.</td></tr>
+      </tbody></table>
+      <h3 class="sub">Users & Presence</h3>
+      <table class="feat-table"><thead><tr><th>Feature</th><th>API Endpoint</th><th>What You Can Do</th></tr></thead><tbody>
+        <tr><td>List Users</td><td>GET /api/v1/users.list</td><td>All users with roles, status, email, avatar.</td></tr>
+        <tr><td>Create User</td><td>POST /api/v1/users.create</td><td>Create employee account — call when new employee is hired in HR module.</td></tr>
+        <tr><td>User Status</td><td>GET /api/v1/users.getStatus?userId={id}</td><td>Online / Away / Busy / Offline presence for any user.</td></tr>
+        <tr><td>Set Status</td><td>POST /api/v1/users.setStatus</td><td>Update presence status from Flutter app.</td></tr>
+        <tr><td>User Info</td><td>GET /api/v1/users.info?userId={id}</td><td>Full user profile including custom fields.</td></tr>
+        <tr><td>User Roles</td><td>GET /api/v1/roles.getUserRoles</td><td>Check if user is admin, moderator, or regular user.</td></tr>
+      </tbody></table>
+    </div>
+    <div id="rc-calls" class="tab-content">
+      <div class="note-box"><strong>Video Calls via Jitsi:</strong> Rocket.Chat integrates natively with Jitsi for video calls. Self-host Jitsi Meet alongside Rocket.Chat for completely free, unlimited video calls and meetings with no external dependency.</div>
+      <table class="feat-table"><thead><tr><th>Feature</th><th>How It Works</th><th>API / Method</th></tr></thead><tbody>
+        <tr><td>Start Video Call (Jitsi)</td><td>POST message with Jitsi room URL to channel or DM. All members click to join.</td><td>POST /api/v1/chat.postMessage with Jitsi URL attachment</td></tr>
+        <tr><td>Generate Jitsi Room</td><td>Create unique room URL: {JITSI_URL}/meeting-{roomId}-{timestamp}</td><td>FastAPI generates URL, posts to Rocket.Chat, opens in Flutter WebView</td></tr>
+        <tr><td>Voice Only Call</td><td>Jitsi supports audio-only mode — start call with video=false parameter</td><td>Append #config.startWithVideoMuted=true to Jitsi URL</td></tr>
+        <tr><td>Screen Sharing</td><td>Built into Jitsi — participant shares screen during meeting</td><td>Jitsi handles natively — no API needed</td></tr>
+        <tr><td>Meeting Scheduling</td><td>Create meeting invite message with time, agenda, and Jitsi link</td><td>POST /api/v1/chat.postMessage with rich card containing time and join button</td></tr>
+        <tr><td>Calendar Integration</td><td>Rocket.Chat shows calendar reminders for scheduled meetings in the app</td><td>Configure via Rocket.Chat admin Integrations settings</td></tr>
+        <tr><td>Recording</td><td>Jitsi Pro supports recording — free self-hosted version has limited recording</td><td>Configure Jitsi recording module on your Jitsi server</td></tr>
+      </tbody></table>
+      <h3 class="sub">ERP Notification Channels Setup</h3>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Create these dedicated channels in Rocket.Chat for ERP system notifications:</p>
+      <table class="feat-table"><thead><tr><th>Channel Name</th><th>Purpose</th><th>Who Subscribes</th></tr></thead><tbody>
+        <tr><td>#erp-alerts</td><td>Critical system alerts: stock out, SLA breach, overdue invoices</td><td>All managers</td></tr>
+        <tr><td>#sales-notifications</td><td>New orders, quotation accepted, payment received via Telebirr</td><td>Sales team</td></tr>
+        <tr><td>#hr-notifications</td><td>Leave approvals pending, payroll run due, new hire started</td><td>HR team</td></tr>
+        <tr><td>#finance-notifications</td><td>Invoice overdue, budget exceeded, Telebirr payment received</td><td>Finance team</td></tr>
+        <tr><td>#inventory-alerts</td><td>Low stock, reorder triggered, stock reconciliation due</td><td>Warehouse team</td></tr>
+        <tr><td>#support-queue</td><td>New support ticket, SLA breach approaching, ticket resolved</td><td>Support team</td></tr>
+        <tr><td>#project-updates</td><td>Task overdue, project milestone reached, timesheet submitted</td><td>Project managers</td></tr>
+      </tbody></table>
+    </div>
+    <div id="rc-prompt" class="tab-content">
+      <div class="prompt-wrap">
+        <div class="prompt-header"><span class="prompt-label">📋 Implementation Prompt — Rocket.Chat Integration</span><button class="copy-btn" onclick="copyPrompt(this,'prompt-rc')">Copy</button></div>
+        <div class="prompt-code" id="prompt-rc">You are building the complete Rocket.Chat integration for my ERPNext Flutter app.
+
+CONTEXT:
+- Rocket.Chat self-hosted URL: {ROCKETCHAT_URL}
+- Jitsi self-hosted URL: {JITSI_URL}
+- Service account: create a bot user in Rocket.Chat admin for API calls
+- Service account token: {RC_AUTH_TOKEN}, userId: {RC_USER_ID}
+- All ERPNext module routers exist. Chatwoot router exists.
+
+TASK:
+
+1. ROCKETCHAT CLIENT — /fastapi_backend/rocketchat_client.py:
+   Async httpx client with X-Auth-Token and X-User-Id headers
+   Methods:
+   - login(username, password) → returns authToken + userId
+   - get_channels() → list all channels
+   - create_channel(name, members) → create department channel
+   - get_channel_messages(room_id, count, offset) → paginated messages
+   - post_message(room_id, text, attachments=None) → send message or notification card
+   - send_dm(username, text) → open DM and send message to specific user
+   - create_group(name, members) → private group for project team
+   - get_group_messages(room_id, count, offset)
+   - get_users() → all users with status
+   - create_user(name, email, username, password) → called when new employee hired
+   - get_user_status(user_id)
+   - upload_file(room_id, file_bytes, filename, description)
+   - generate_jitsi_url(room_name) → {JITSI_URL}/{room_name} with JWT token if needed
+   All methods return typed Pydantic models. Full error handling.
+
+2. NOTIFICATION SERVICE — /fastapi_backend/services/notification_service.py:
+   Class ERPNotificationService with methods for every ERP event:
+   - notify_new_sales_order(order_id, customer, amount) → post to #sales-notifications
+   - notify_low_stock(item_name, current_qty, warehouse) → post to #inventory-alerts
+   - notify_sla_breach(ticket_id, customer, minutes_overdue) → post to #support-queue with 🚨
+   - notify_payroll_due(period, employee_count) → post to #hr-notifications
+   - notify_invoice_overdue(invoice_id, customer, amount, days) → post to #finance-notifications
+   - notify_budget_exceeded(dept, budget, actual, percent) → post to #erp-alerts
+   - notify_leave_request(employee_name, leave_type, dates) → DM to employee's manager
+   - notify_task_overdue(task_name, project, assignee) → DM to task assignee
+   - notify_telebirr_payment(amount, customer, invoice_id) → post to #finance-notifications
+   Each method creates a rich Rocket.Chat message card with:
+     title, description, color-coded attachment, action button linking to Flutter deep link
+
+3. FASTAPI ROUTES — /fastapi_backend/routers/rocketchat.py:
+   GET  /rocketchat/channels                    → All channels user can access
+   POST /rocketchat/channels                    → Create new channel with members
+   GET  /rocketchat/channels/{id}/messages      → Channel message history (paginated)
+   POST /rocketchat/channels/{id}/messages      → Send message to channel
+   GET  /rocketchat/dm/{username}               → DM conversation with user
+   POST /rocketchat/dm/{username}               → Send DM to user
+   GET  /rocketchat/groups                      → Private groups list
+   POST /rocketchat/groups                      → Create private group
+   GET  /rocketchat/groups/{id}/messages        → Group message history
+   POST /rocketchat/groups/{id}/messages        → Send to group
+   GET  /rocketchat/users                       → All users with presence status
+   POST /rocketchat/calls/start                 → Generate Jitsi URL + post to channel/DM
+   POST /rocketchat/meetings/schedule           → Post meeting invite card with time + Jitsi link
+   GET  /rocketchat/dashboard                   → Unread counts, active channels, online users count
+
+4. PYDANTIC MODELS — /fastapi_backend/models/rocketchat.py:
+   RCMessage, RCChannel, RCGroup, RCUser, RCDirectMessage
+   JitsiMeeting (url, room_name, scheduled_time, participants)
+   NotificationCard (title, body, color, action_url, action_label)
+
+5. FLUTTER SCREENS — /flutter_app/lib/screens/rocketchat/:
+   team_home.dart              → Home: channels list + DMs list + unread badge counts
+   channel_screen.dart         → Channel message list with send bar. Shows all team channels.
+   channel_messages.dart       → Bubble chat UI: messages list, reply, react with emoji
+                                  Attach file button, Video Call button (launches Jitsi)
+   dm_screen.dart              → Direct message list with user presence dots
+   dm_conversation.dart        → DM bubble chat UI with video call button
+   groups_screen.dart          → Private groups list (project groups)
+   group_messages.dart         → Group chat UI same as channel
+   video_call.dart             → Opens Jitsi Meet in WebView with room URL from API
+                                  Show room name, mute/camera/hang-up controls overlay
+   schedule_meeting.dart       → Form: title, date/time, participants picker, agenda
+                                  On submit: generate Jitsi URL, post invite card to selected channel/DM
+   users_screen.dart           → Team directory: avatar, name, dept, online/offline dot
+                                  Tap → open DM or start video call
+
+6. FLUTTER SERVICE — /flutter_app/lib/services/rocketchat_service.dart:
+   WebSocket connection to ws://{ROCKETCHAT_URL}/websocket (DDP protocol)
+   Subscribe to user stream for real-time notifications
+   Subscribe to room stream for real-time new messages
+   Handle incoming messages: update UI, show push notification if app in background
+   Maintain unread message count per room — show badge on navigation icon
+
+7. CHANNEL SETUP — on first app launch, auto-create these channels via API if not exist:
+   #erp-alerts, #sales-notifications, #hr-notifications, #finance-notifications,
+   #inventory-alerts, #support-queue, #project-updates
+
+8. INTEGRATION — wire ALL module notifications:
+   Sales Order confirmed → notification_service.notify_new_sales_order(...)
+   Stock hits reorder → notification_service.notify_low_stock(...)
+   SLA timer breach → notification_service.notify_sla_breach(...)
+   Payroll period due → notification_service.notify_payroll_due(...)
+   Invoice 30 days overdue → notification_service.notify_invoice_overdue(...)
+   Leave request submitted → notification_service.notify_leave_request(...) → DM to manager
+   Task overdue → notification_service.notify_task_overdue(...) → DM to assignee
+   New employee hired in HR → create_user in Rocket.Chat automatically
+   Telebirr payment received → notification_service.notify_telebirr_payment(...)
+
+Use Material 3. Riverpod. WebSocket for real-time. webview_flutter for Jitsi calls.
+Deep links from notification cards should navigate to the relevant Flutter screen.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CROSS MODULE MAP -->
+<div id="cross">
+  <div class="module-header" style="background:linear-gradient(135deg,#0F1E3C,#172447)">
+    <div class="module-num">⚡</div><h2>Cross-Module Communication Map</h2><span class="mod-tag">System Architecture</span>
+  </div>
+  <div class="module-body">
+    <div class="desc-box">Every time something happens in one module, these automatic actions happen in other modules. This is what makes the system intelligent — no manual data entry between departments.</div>
+    <table class="cross-table"><thead><tr><th>When This Happens...</th><th>This Happens Automatically...</th><th>Module Pair</th></tr></thead><tbody>
+      <tr><td>Sales Order confirmed</td><td>Sales Invoice created in Accounting</td><td>Sales → Accounting</td></tr>
+      <tr><td>Delivery Note submitted</td><td>Stock deducted in Inventory</td><td>Sales → Inventory</td></tr>
+      <tr><td>Purchase Receipt submitted</td><td>Stock increased in Inventory</td><td>Purchase → Inventory</td></tr>
+      <tr><td>Purchase Invoice approved</td><td>Payable entry posted in Accounting</td><td>Purchase → Accounting</td></tr>
+      <tr><td>Payroll Entry submitted</td><td>Salary journal entry posted in Accounting</td><td>HR → Accounting</td></tr>
+      <tr><td>Stock hits reorder level</td><td>Material Request created in Purchase</td><td>Inventory → Purchase</td></tr>
+      <tr><td>Work Order starts</td><td>Raw materials deducted from Inventory</td><td>Manufacturing → Inventory</td></tr>
+      <tr><td>Work Order completes</td><td>Finished goods added to Inventory</td><td>Manufacturing → Inventory</td></tr>
+      <tr><td>CRM Lead won</td><td>Quotation created in Sales automatically</td><td>CRM → Sales</td></tr>
+      <tr><td>Service Sales Order confirmed</td><td>Project auto-created in Projects module</td><td>Sales → Projects</td></tr>
+      <tr><td>Fixed asset purchased (GRN)</td><td>Asset record created in Assets module</td><td>Purchase → Assets</td></tr>
+      <tr><td>Monthly depreciation run</td><td>Journal entry posted in Accounting</td><td>Assets → Accounting</td></tr>
+      <tr><td>Chatwoot chat escalated</td><td>Support ticket created in ERPNext Helpdesk</td><td>Chatwoot → Support</td></tr>
+      <tr><td>ERPNext ticket reply sent</td><td>Customer notified via Chatwoot message</td><td>Support → Chatwoot</td></tr>
+      <tr><td>Online order placed (website)</td><td>Sales Order created in Sales module</td><td>Website → Sales</td></tr>
+      <tr><td>Telebirr payment received</td><td>Payment entry posted in Accounting, Invoice marked paid</td><td>Telebirr → Accounting</td></tr>
+      <tr><td>New employee hired in HR</td><td>Rocket.Chat account created automatically</td><td>HR → Rocket.Chat</td></tr>
+      <tr><td>Sales Order confirmed</td><td>Rocket.Chat notification to #sales-notifications</td><td>Sales → Rocket.Chat</td></tr>
+      <tr><td>SLA timer breaches</td><td>Rocket.Chat 🚨 alert to #support-queue</td><td>Support → Rocket.Chat</td></tr>
+      <tr><td>Stock hits reorder level</td><td>Rocket.Chat alert to #inventory-alerts</td><td>Inventory → Rocket.Chat</td></tr>
+      <tr><td>Expense Claim approved</td><td>Journal entry posted in Accounting</td><td>HR → Accounting</td></tr>
+      <tr><td>Customer complaint (Support)</td><td>Quality NCR created in Quality module</td><td>Support → Quality</td></tr>
+      <tr><td>Quality inspection fails</td><td>Batch put on hold in Inventory</td><td>Quality → Inventory</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- MASTER SETUP PROMPT -->
+<div id="master">
+  <div class="module-header" style="background:linear-gradient(135deg,#0ABFA3,#065F46)">
+    <div class="module-num">★</div><h2>Master Setup Prompt — Run This First</h2><span class="mod-tag">Start Here</span>
+  </div>
+  <div class="module-body">
+    <div class="note-box"><strong>Important:</strong> Copy and paste this prompt into Claude Code in VS Code BEFORE implementing any individual module. This creates the complete project skeleton that all module prompts depend on.</div>
+    <div class="prompt-wrap">
+      <div class="prompt-header"><span class="prompt-label">📋 Master Setup Prompt — Paste Into Claude Code First</span><button class="copy-btn" onclick="copyPrompt(this,'prompt-master')">Copy</button></div>
+      <div class="prompt-code" id="prompt-master">You are setting up the complete project skeleton for my NexusERP app.
+Replace all {PLACEHOLDER} values with real values before running.
+
+CONFIGURATION:
+- ERPNEXT_URL: {ERPNEXT_URL}          (e.g. http://localhost:8000)
+- ERPNEXT_API_KEY: {API_KEY}
+- ERPNEXT_API_SECRET: {API_SECRET}
+- CHATWOOT_URL: {CHATWOOT_URL}         (e.g. http://localhost:3000)
+- CHATWOOT_ACCOUNT_ID: {ACCOUNT_ID}
+- CHATWOOT_API_TOKEN: {CHATWOOT_TOKEN}
+- ROCKETCHAT_URL: {ROCKETCHAT_URL}     (e.g. http://localhost:3001)
+- RC_AUTH_TOKEN: {RC_TOKEN}
+- RC_USER_ID: {RC_USER_ID}
+- JITSI_URL: {JITSI_URL}              (e.g. http://localhost:8443)
+- TELEBIRR_APP_ID: {TELEBIRR_APP_ID}
+- TELEBIRR_APP_KEY: {TELEBIRR_APP_KEY}
+- TELEBIRR_PUBLIC_KEY: {TELEBIRR_PUBLIC_KEY}
+- TELEBIRR_SHORT_CODE: {TELEBIRR_SHORT_CODE}
+- JWT_SECRET: {JWT_SECRET}            (generate a strong random string)
+
+STACK: Flutter + FastAPI + ERPNext + Chatwoot + Rocket.Chat + Telebirr
+
+CREATE the complete folder structure:
+
+/fastapi_backend/
+  main.py                    ← FastAPI app: CORS, router registration, startup events
+  auth.py                    ← JWT middleware: create_token, verify_token, get_current_user
+  config.py                  ← All env variables with python-dotenv
+  .env                       ← All filled config values above
+  requirements.txt           ← fastapi, uvicorn, httpx, python-dotenv, pyjwt, cryptography, pydantic
+  erpnext_client.py          ← Async httpx client: API key auth, CRUD helpers for any DocType
+  chatwoot_client.py         ← Async httpx client: all Chatwoot API methods
+  rocketchat_client.py       ← Async httpx client: all Rocket.Chat API methods
+  telebirr_client.py         ← Telebirr: initiate_payment, verify_payment, decrypt_callback
+  services/
+    notification_service.py  ← ERPNotificationService: all ERP event → Rocket.Chat notifications
+  routers/
+    auth.py                  ← POST /auth/login → validates with ERPNext, returns JWT
+    accounting.py            ← (empty, ready for Module 01 prompt)
+    sales.py                 ← (empty, ready for Module 02 prompt)
+    purchase.py              ← (empty, ready for Module 03 prompt)
+    inventory.py             ← (empty, ready for Module 04 prompt)
+    hr.py                    ← (empty, ready for Module 05 prompt)
+    crm.py                   ← (empty, ready for Module 06 prompt)
+    projects.py              ← (empty, ready for Module 07 prompt)
+    manufacturing.py         ← (empty, ready for Module 08 prompt)
+    assets.py                ← (empty, ready for Module 09 prompt)
+    support.py               ← (empty, ready for Module 10 prompt)
+    website.py               ← (empty, ready for Module 11 prompt)
+    quality.py               ← (empty, ready for Module 12 prompt)
+    chatwoot.py              ← (empty, ready for Chatwoot prompt)
+    rocketchat.py            ← (empty, ready for Rocket.Chat prompt)
+  models/
+    accounting.py, sales.py, purchase.py, inventory.py, hr.py
+    crm.py, projects.py, manufacturing.py, assets.py, support.py
+    website.py, quality.py, chatwoot.py, rocketchat.py
+    common.py                ← Shared: PaginatedResponse, SuccessResponse, ErrorResponse
+
+/flutter_app/
+  pubspec.yaml               ← Dependencies:
+                                flutter_riverpod, riverpod_annotation
+                                dio, web_socket_channel
+                                fl_chart, syncfusion_flutter_charts
+                                go_router
+                                shared_preferences, flutter_secure_storage
+                                image_picker, file_picker
+                                webview_flutter (for Jitsi calls)
+                                intl (Ethiopian date/number formatting)
+                                cached_network_image
+                                badges (unread count badges)
+  lib/
+    main.dart                ← MaterialApp with Material 3, theme, GoRouter, ProviderScope
+    core/
+      api_client.dart        ← Dio: baseURL to FastAPI, JWT interceptor, error handler
+      auth_service.dart      ← login(), logout(), getToken(), isLoggedIn(), currentUser
+      app_router.dart        ← GoRouter: all 50+ named routes with auth guard
+      theme.dart             ← Material 3 theme: brand navy #0F1E3C, teal #0ABFA3 accent
+      ethiopian_format.dart  ← ETB currency format, Ethiopian date helpers
+    screens/
+      auth/                  ← login_screen.dart
+      dashboard/             ← main_dashboard.dart (overview of all modules)
+      accounting/            ← (empty folder, ready for Module 01)
+      sales/                 ← (empty folder, ready for Module 02)
+      purchase/              ← (empty folder, ready for Module 03)
+      inventory/             ← (empty folder, ready for Module 04)
+      hr/                    ← (empty folder, ready for Module 05)
+      crm/                   ← (empty folder, ready for Module 06)
+      projects/              ← (empty folder, ready for Module 07)
+      manufacturing/         ← (empty folder, ready for Module 08)
+      assets/                ← (empty folder, ready for Module 09)
+      support/               ← (empty folder, ready for Module 10)
+      storefront/            ← (empty folder, ready for Module 11)
+      quality/               ← (empty folder, ready for Module 12)
+      chatwoot/              ← (empty folder, ready for Chatwoot prompt)
+      rocketchat/            ← (empty folder, ready for Rocket.Chat prompt)
+    widgets/
+      common/
+        kpi_card.dart        ← Reusable KPI metric card with icon, value, trend
+        data_table.dart      ← Reusable paginated data table
+        empty_state.dart     ← Empty list illustration with action button
+        loading_shimmer.dart ← Shimmer loading placeholder
+        chart_card.dart      ← Wrapper card for fl_chart charts
+        status_chip.dart     ← Colored status badge chip
+        avatar.dart          ← User avatar with initials fallback
+    providers/
+      auth_provider.dart     ← Riverpod: auth state
+      notification_provider.dart ← Unread count from Rocket.Chat WebSocket
+    models/
+      user.dart              ← AppUser model
+      common.dart            ← Shared response models
+
+/docker-compose.yml          ← Runs all services together:
+  services:
+    erpnext: (frappe/erpnext image)
+    mariadb: (database for ERPNext)
+    redis: (cache for ERPNext)
+    chatwoot: (chatwoot/chatwoot image)
+    postgres: (database for Chatwoot)
+    rocketchat: (rocketchat/rocket.chat image)
+    mongodb: (database for Rocket.Chat)
+    jitsi: (jitsi/jvb image)
+    fastapi: (your FastAPI app, build from Dockerfile)
+  networks: all on same nexus-network
+
+/Dockerfile                  ← FastAPI container: python:3.11-slim, install requirements, run uvicorn
+/.env.example                ← Template of all env vars with descriptions
+
+After creating all files:
+1. Confirm full structure is created
+2. Run: cd fastapi_backend && pip install -r requirements.txt
+3. Run: uvicorn main:app --reload --port 8080
+4. Tell me: "Master setup complete. Start with Module 01 Accounting by pasting the Module 01 prompt."</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end content -->
+</div><!-- end main -->
+
+<script>
+// ── TAB SWITCHING ──────────────────────────────────────────────
+function switchTab(el, contentId) {
+  var body = el.closest('.module-body');
+  body.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+  body.querySelectorAll('.tab-content').forEach(function(c){ c.classList.remove('active'); });
+  el.classList.add('active');
+  var target = document.getElementById(contentId);
+  if (target) target.classList.add('active');
+}
+
+// ── COPY TO CLIPBOARD — works in all browsers ──────────────────
+function copyPrompt(btn, id) {
+  var el = document.getElementById(id);
+  if (!el) { alert('Content not found'); return; }
+  var text = el.innerText || el.textContent;
+
+  // Modern clipboard API
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(function() {
+      showCopied(btn);
+    }).catch(function() {
+      fallbackCopy(text, btn);
+    });
+  } else {
+    fallbackCopy(text, btn);
+  }
+}
+
+function fallbackCopy(text, btn) {
+  // Create temp textarea, select all, copy — works in all browsers including file://
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.top = '0';
+  ta.style.left = '0';
+  ta.style.opacity = '0';
+  ta.style.width = '1px';
+  ta.style.height = '1px';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try {
+    var ok = document.execCommand('copy');
+    if (ok) showCopied(btn);
+    else alert('Copy failed — please select text manually and press Ctrl+C');
+  } catch(e) {
+    alert('Copy failed: ' + e.message);
+  }
+  document.body.removeChild(ta);
+}
+
+function showCopied(btn) {
+  var orig = btn.textContent;
+  btn.textContent = '✓ Copied!';
+  btn.classList.add('copied');
+  setTimeout(function() {
+    btn.textContent = orig;
+    btn.classList.remove('copied');
+  }, 2500);
+}
+
+// ── SIDEBAR TOGGLE ─────────────────────────────────────────────
+function toggleNav() {
+  var nav = document.getElementById('sidenav');
+  var main = document.getElementById('mainContent');
+  var btn = document.getElementById('navToggle');
+  var collapsed = nav.classList.toggle('collapsed');
+  main.classList.toggle('full-width', collapsed);
+  btn.classList.toggle('nav-hidden', collapsed);
+  btn.textContent = collapsed ? '☰' : '✕';
+  btn.title = collapsed ? 'Show sidebar' : 'Hide sidebar';
+}
+
+// ── SMOOTH SCROLL TO SECTION (fixes external link issue) ───────
+function scrollToSection(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var offset = 20;
+  var top = el.getBoundingClientRect().top + window.pageYOffset - offset;
+  window.scrollTo({ top: top, behavior: 'smooth' });
+}
+
+// ── NAV ACTIVE STATE ON SCROLL ─────────────────────────────────
+var allSections = [];
+var allNavItems = [];
+
+function initNav() {
+  allSections = Array.from(document.querySelectorAll('[id]'));
+  allNavItems = Array.from(document.querySelectorAll('.nav-item'));
+}
+
+window.addEventListener('scroll', function() {
+  var current = '';
+  allSections.forEach(function(s) {
+    if (window.scrollY >= s.offsetTop - 100) current = s.id;
+  });
+  allNavItems.forEach(function(n) {
+    n.classList.remove('active');
+    var onclick = n.getAttribute('onclick') || '';
+    var match = onclick.match(/scrollToSection\('([^']+)'\)/);
+    if (match && match[1] === current) n.classList.add('active');
+  });
+});
+
+window.addEventListener('DOMContentLoaded', initNav);
+</script>
+</body>
+</html>
